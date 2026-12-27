@@ -199,6 +199,11 @@
         <button class="chip" data-user-filter="developer">开发者</button>
         <button class="chip" data-user-filter="banned">已封禁</button>
       </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+        <input type="text" id="batchTitle" placeholder="批量通知标题" style="flex:1;min-width:150px" />
+        <input type="text" id="batchBody" placeholder="内容（可选）" style="flex:2;min-width:180px" />
+        <button class="primary" id="batchSend">发送给勾选用户</button>
+      </div>
       <div class="editor" id="permEditor" hidden>
         <h3 id="permTitle">权限管理</h3>
         <label><input type="checkbox" id="permOnline" /> 允许联机对战（加入房间）</label>
@@ -258,9 +263,8 @@
         <input type="text" id="bcTitle" placeholder="通知标题" style="flex:1;min-width:160px" />
         <input type="text" id="bcBody" placeholder="通知内容（可选）" style="flex:2;min-width:200px" />
         <button class="primary" id="bcSend">发送给所有用户</button>
-        <button id="bcSendSelected">发送给勾选用户</button>
       </div>
-      <div style="font-size:12px;color:#5b6b82;margin:-8px 0 16px">批量发送：在「用户」页勾选用户后点「发送给勾选用户」；单人发送：用户行「发通知」按钮。</div>
+      <div style="font-size:12px;color:#5b6b82;margin:-8px 0 16px">批量发送在「用户」页顶部；单人发送：用户行「发通知」按钮。</div>
       <div style="font-weight:600;font-size:13px;margin-bottom:8px">数据清理</div>
       <div class="actions" style="margin-bottom:16px">
         <button data-cleanup="sessions">清理过期会话</button>
@@ -776,13 +780,13 @@ $("bcSend").addEventListener("click", function () {
   api("/api/admin/broadcast", "POST", { title: title, body: $("bcBody").value.trim() })
     .then(function (d) { alert(d.ok ? "已发送给 " + d.sent + " 个用户" : (d.error || "失败")); });
 });
-$("bcSendSelected").addEventListener("click", function () {
-  var title = $("bcTitle").value.trim();
+$("batchSend").addEventListener("click", function () {
+  var title = $("batchTitle").value.trim();
   if (!title) { alert("先填通知标题"); return; }
   var ids = Array.from(document.querySelectorAll(".user-check:checked")).map(function (c) { return Number(c.value); });
-  if (!ids.length) { alert("先在用户页勾选用户"); return; }
+  if (!ids.length) { alert("先勾选用户"); return; }
   if (!confirm("把这条通知发给勾选的 " + ids.length + " 个用户？")) return;
-  api("/api/admin/notify", "POST", { userIds: ids, title: title, body: $("bcBody").value.trim() })
+  api("/api/admin/notify", "POST", { userIds: ids, title: title, body: $("batchBody").value.trim() })
     .then(function (d) { alert(d.ok ? "已发送给 " + d.sent + " 个用户" : (d.error || "失败")); });
 });
 document.querySelectorAll("[data-cleanup]").forEach(function (b) {
