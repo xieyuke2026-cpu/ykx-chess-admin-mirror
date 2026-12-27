@@ -996,9 +996,10 @@ function renderSuggestions(data) {
   var pending = (data.suggestions || []).filter(function (x) { return x.status === "pending"; }).length;
   $("navSuggCnt").textContent = pending || "";
   var labels = { pending: "待审核", valid: "有效", invalid: "未通过" };
+  var colors = { pending: "#111", valid: "#1a9e54", invalid: "#d93025" };
   body.innerHTML = (data.suggestions || []).map(function (x) {
     return "<tr><td>" + fmtTime(x.created_at) + "</td><td>" + esc(x.nickname) + " @" + esc(x.username) +
-      "</td><td>" + esc(x.body) + "</td><td>" + (labels[x.status] || x.status) + "</td><td>" +
+      "</td><td>" + esc(x.body) + '</td><td style="color:' + (colors[x.status] || "#111") + ';font-weight:600">' + (labels[x.status] || x.status) + "</td><td>" +
       '<button data-sugg-valid="' + x.id + '">有效</button>' +
       '<button data-sugg-invalid="' + x.id + '">未通过</button>' +
       (x.status !== "pending" ? '<button data-sugg-pending="' + x.id + '">重置</button>' : "") +
