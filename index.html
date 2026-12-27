@@ -265,6 +265,17 @@
         <button class="primary" id="bcSend">发送给所有用户</button>
       </div>
       <div style="font-size:12px;color:#5b6b82;margin:-8px 0 16px">批量发送在「用户」页顶部；单人发送：用户行「发通知」按钮。</div>
+      <div style="font-weight:600;font-size:13px;margin-bottom:8px">发布公告</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+        <select id="annKind">
+          <option value="version">版本更新</option>
+          <option value="maintenance">维护通知</option>
+          <option value="activity">活动通知</option>
+        </select>
+        <input type="text" id="annTitle" placeholder="公告标题" style="flex:1;min-width:160px" />
+        <input type="text" id="annBody" placeholder="公告内容（可选）" style="flex:2;min-width:200px" />
+        <button class="primary" id="annSend">发布公告</button>
+      </div>
       <div style="font-weight:600;font-size:13px;margin-bottom:8px">数据清理</div>
       <div class="actions" style="margin-bottom:16px">
         <button data-cleanup="sessions">清理过期会话</button>
@@ -782,6 +793,13 @@ document.querySelectorAll("[data-nav]").forEach(function (b) {
   b.addEventListener("click", function () { showSection(b.getAttribute("data-nav")); });
 });
 showSection("overview");
+$("annSend").addEventListener("click", function () {
+  var title = $("annTitle").value.trim();
+  if (!title) { alert("先填公告标题"); return; }
+  api("/api/admin/announcements", "POST",
+    { kind: $("annKind").value, title: title, body: $("annBody").value.trim() })
+    .then(function (d) { alert(d.ok ? "公告已发布" : (d.error || "失败")); });
+});
 $("bcSend").addEventListener("click", function () {
   var title = $("bcTitle").value.trim();
   if (!title) { alert("先填通知标题"); return; }
