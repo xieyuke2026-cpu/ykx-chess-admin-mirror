@@ -394,7 +394,8 @@ function userRow(u) {
       return "<tr><td><input type=\"checkbox\" class=\"user-check\" value=\"" + u.id + "\"> " + u.id + '</td><td>' + esc(u.uid || "-") + '</td><td><span class="dot' + (u.online ? " on" : "") + '"></span>' + esc(u.username) +
         '<div class="dim">' + (u.online ? "在线" : (u.last_seen_at ? fmtTime(u.last_seen_at) + " 活跃" : "未活跃")) + "</div></td><td>" + esc(u.nickname) + "</td>" +
         '<td><span class="badge' + (dev ? " dev" : "") + '">' + (dev ? "开发者" : "用户") + "</span></td>" +
-        "<td>" + (u.member ? '<span class="badge member">会员</span>'
+        "<td>" + (u.member ? '<span class="badge member">会员</span><div class="dim">' +
+            (u.member_until ? "至 " + fmtTime(u.member_until) : "永久") + "</div>" 
           : u.member_application === "pending" ? '<span class="badge pending">申请中</span>'
           : '<span class="dim">—</span>') + "</td>" +
         "<td>" + (dev ? 676767 : (u.elo || 1200)) + '<span class="dim"> / ' + (u.online_games || 0) + "局</span></td>" +
@@ -408,8 +409,8 @@ function userRow(u) {
         (u.member_application === "pending" && !u.member
           ? '<button data-member-approve="' + u.id + '">批准会员</button><button data-member-reject="' + u.id + '">拒绝申请</button>'
           : u.member
-            ? '<button data-member-remove="' + u.id + '">取消会员</button>'
-            : '<button data-member-add="' + u.id + '">添加会员</button>') +
+            ? '<button data-member-grant="' + u.id + '">续会员</button><button data-member-remove="' + u.id + '">取消会员</button>'
+            : '<button data-member-grant="' + u.id + '">开通会员</button>') +
         (u.chat_muted
           ? '<button data-unmute="' + u.id + '">解除禁言</button>'
           : '<button data-mute="' + u.id + '">禁言</button>') +
@@ -552,8 +553,16 @@ function bindActions() {
       api("/api/admin/users/" + btn.getAttribute("data-unlock") + "/unlock", "POST", {}).then(refresh);
     };
   });
+  document.querySelectorAll("[data-member-grant]").forEach(function (btn) {
+    btn.onclick = function () {
+      var d = prompt("会员天数（留空或 0 = 永久，续费从当前到期日叠加）", "30");
+      if (d === null) return;
+      api("/api/admin/users/" + btn.getAttribute("data-member-grant") + "/member", "POST",
+        { action: "grant", days: Number(d) || 0 }).then(refresh);
+    };
+  });
   [["data-member-approve","approve"],["data-member-reject","reject"],
-   ["data-member-add","add"],["data-member-remove","remove"]].forEach(function (pair) {
+   ["data-member-remove","remove"]].forEach(function (pair) {
     document.querySelectorAll("[" + pair[0] + "]").forEach(function (btn) {
       btn.onclick = function () {
         api("/api/admin/users/" + btn.getAttribute(pair[0]) + "/member", "POST",
