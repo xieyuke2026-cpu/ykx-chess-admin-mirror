@@ -213,7 +213,7 @@
         </div>
       </div>
       <div class="scroll"><table>
-        <thead><tr><th>ID</th><th>用户名</th><th>昵称</th><th>角色</th><th>会员</th><th>ELO</th><th>状态</th><th>今日建房</th><th>注册时间</th><th>云端数据</th><th>会话</th><th>操作</th></tr></thead>
+        <thead><tr><th>ID</th><th>UID</th><th>用户名</th><th>昵称</th><th>角色</th><th>会员</th><th>ELO</th><th>状态</th><th>今日建房</th><th>注册时间</th><th>云端数据</th><th>会话</th><th>操作</th></tr></thead>
         <tbody id="usersBody"></tbody>
       </table></div>
     </div>
@@ -387,7 +387,7 @@ function userRow(u) {
         : '<span class="badge live">正常</span>';
       var limit = dev ? -1 : (u.room_daily_limit == null ? (u.member ? 50 : 20) : u.room_daily_limit);
       var roomsToday = (u.rooms_today || 0) + " / " + (limit < 0 ? "不限" : limit);
-      return "<tr><td><input type=\"checkbox\" class=\"user-check\" value=\"" + u.id + "\"> " + u.id + '</td><td><span class="dot' + (u.online ? " on" : "") + '"></span>' + esc(u.username) +
+      return "<tr><td><input type=\"checkbox\" class=\"user-check\" value=\"" + u.id + "\"> " + u.id + '</td><td>' + esc(u.uid || "-") + '</td><td><span class="dot' + (u.online ? " on" : "") + '"></span>' + esc(u.username) +
         '<div class="dim">' + (u.online ? "在线" : (u.last_seen_at ? fmtTime(u.last_seen_at) + " 活跃" : "未活跃")) + "</div></td><td>" + esc(u.nickname) + "</td>" +
         '<td><span class="badge' + (dev ? " dev" : "") + '">' + (dev ? "开发者" : "用户") + "</span></td>" +
         "<td>" + (u.member ? '<span class="badge member">会员</span>'
@@ -447,7 +447,10 @@ function refresh() {
     var c = overview.counts;
     var cards = [
       ["注册用户", c.users], ["有效会话", c.sessions], ["房间总数", c.rooms],
-      ["进行中房间", c.active_rooms], ["等待中房间", c.waiting_rooms], ["云端数据行", c.data_rows]
+      ["进行中房间", c.active_rooms], ["等待中房间", c.waiting_rooms], ["云端数据行", c.data_rows],
+      ["推送订阅", c.push_subs || 0], ["好友关系", c.friendships || 0],
+      ["待处理举报", c.open_reports || 0], ["未读通知", c.unread_notifs || 0],
+      ["聊天消息", c.messages || 0]
     ];
     $("cards").innerHTML = cards.map(function (x) {
       return '<div class="card"><div class="k">' + x[0] + '</div><div class="v">' + x[1] + "</div></div>";
