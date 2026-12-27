@@ -1,0 +1,13 @@
+{
+  "name": "ykx-chess 数据管理器",
+  "short_name": "ykx-admin",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#141c2d",
+  "theme_color": "#141c2d",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
