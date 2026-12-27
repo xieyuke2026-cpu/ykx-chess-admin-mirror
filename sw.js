@@ -1,5 +1,5 @@
 // cache-first for static assets (instant open), network for API
-const CACHE = "ykx-admin-v4";
+const CACHE = "ykx-admin-v5";
 const CORE = [".", "index.html", "icon-192.png", "manifest.webmanifest",
   "icon-512.png"];
 self.addEventListener("install", (e) => {
@@ -23,4 +23,18 @@ self.addEventListener("fetch", (e) => {
       return cached || network;
     })
   );
+});
+self.addEventListener("push", (e) => {
+  let data = { title: "ykx-admin", body: "" };
+  try { data = e.data.json(); } catch (err) { /* ignore */ }
+  e.waitUntil(self.registration.showNotification(data.title || "ykx-admin", {
+    body: data.body || "", icon: "icon-192.png", badge: "icon-192.png"
+  }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(clients.matchAll({ type: "window" }).then((list) => {
+    if (list.length) return list[0].focus();
+    return clients.openWindow(".");
+  }));
 });
