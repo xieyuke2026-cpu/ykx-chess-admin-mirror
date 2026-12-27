@@ -138,6 +138,7 @@
       <button class="nav-item" data-nav="messages">💬<span class="nav-label">聊天审查</span></button>
       <div class="nav-title">系统</div>
       <button class="nav-item" data-nav="maintenance">🛠<span class="nav-label">维护模式</span></button>
+      <button class="nav-item" data-nav="activities">🎁<span class="nav-label">活动管理</span><span class="cnt" id="navSuggCnt"></span></button>
       <button class="nav-item" data-nav="reports">🚩<span class="nav-label">举报处理</span><span class="cnt" id="navReportCnt"></span></button>
       <button class="nav-item" data-nav="logs">📋<span class="nav-label">操作日志</span></button>
       <button class="nav-item" data-nav="system">⚙<span class="nav-label">系统工具</span></button>
@@ -247,6 +248,18 @@
       <div class="scroll"><table>
         <thead><tr><th>时间</th><th>举报人</th><th>被举报</th><th>原因</th><th>状态</th><th>操作</th></tr></thead>
         <tbody id="reportsBody"></tbody>
+      </table></div>
+    </div>
+
+    <div class="panel" data-section="activities">
+      <h2>活动管理</h2>
+      <p class="dim" style="font-size:13px">活动固定两个，可开关、改起止时间（按北京时间填写），不能新增。</p>
+      <div id="actCfgBox">加载中…</div>
+      <h2 style="margin-top:22px">建议审核</h2>
+      <p class="dim" style="font-size:13px">有效标准：被采纳或指出真实问题。标为有效后用户会收到通知，可去活动页领取奖励。</p>
+      <div class="scroll"><table>
+        <thead><tr><th>时间</th><th>用户</th><th>建议</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody id="suggBody"></tbody>
       </table></div>
     </div>
     <div class="panel" data-section="logs">
@@ -447,13 +460,17 @@ function refresh() {
     api("/api/admin/maintenance"),
     api("/api/admin/stats"),
     api("/api/admin/logs"),
-    api("/api/admin/reports")
+    api("/api/admin/reports"),
+    api("/api/admin/activities"),
+    api("/api/admin/suggestions")
   ]).then(function (results) {
     var overview = results[0], users = results[1], rooms = results[2], messages = results[3];
     var maint = results[4];
     renderChart(results[5]);
     renderLogs(results[6]);
     renderReports(results[7]);
+    renderActivitiesAdmin(results[8]);
+    renderSuggestions(results[9]);
     if (maint && maint.ok) {
       $("maintenanceState").textContent = maint.maintenance ? "🔴 维护中" : "🟢 正常运行";
       $("maintenanceState").style.color = maint.maintenance ? "#c0392b" : "#1e8449";
@@ -932,6 +949,70 @@ function renderReports(data) {
       api("/api/admin/reports", "POST", { id: Number(b.getAttribute("data-report-close")), status: "closed" }).then(refresh);
     };
   });
+}
+
+function tsToLocalInput(ts) {
+  var d = new Date(ts + 8 * 3600000);
+  function p(n) { return (n < 10 ? "0" : "") + n; }
+  return d.getUTCFullYear() + "-" + p(d.getUTCMonth() + 1) + "-" + p(d.getUTCDate()) +
+    "T" + p(d.getUTCHours()) + ":" + p(d.getUTCMinutes());
+}
+function localInputToTs(v) {
+  if (!v) return 0;
+  return new Date(v + ":00Z").getTime() - 8 * 3600000;
+}
+function renderActivitiesAdmin(data) {
+  var box = $("actCfgBox");
+  if (!data || !data.ok) { box.innerHTML = '<div class="dim">加载失败</div>'; return; }
+  var names = { early: "早鸟访问", community: "社区意见收集" };
+  box.innerHTML = ["early", "community"].map(function (k) {
+    var c = data.config[k];
+    return '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px 0;border-bottom:1px solid #e2e8f0">' +
+      '<strong style="min-width:110px">' + names[k] + "</strong>" +
+      '<label style="font-size:13px"><input type="checkbox" id="actOn-' + k + '"' + (c.enabled ? " checked" : "") + " /> 开启</label>" +
+      '<label style="font-size:13px">开始 <input type="datetime-local" id="actStart-' + k + '" value="' + tsToLocalInput(c.start) + '" /></label>' +
+      '<label style="font-size:13px">结束 <input type="datetime-local" id="actEnd-' + k + '" value="' + tsToLocalInput(c.end) + '" /></label>' +
+      '<button class="primary" data-act-save="' + k + '">保存</button></div>';
+  }).join("");
+  box.querySelectorAll("[data-act-save]").forEach(function (b) {
+    b.onclick = function () {
+      var k = b.getAttribute("data-act-save");
+      var payload = {};
+      payload[k] = {
+        enabled: $("actOn-" + k).checked,
+        start: localInputToTs($("actStart-" + k).value),
+        end: localInputToTs($("actEnd-" + k).value)
+      };
+      api("/api/admin/activities", "POST", payload).then(function (d) {
+        alert(d.ok ? "已保存" : (d.error || "保存失败"));
+        if (d.ok) refresh();
+      });
+    };
+  });
+}
+function renderSuggestions(data) {
+  var body = $("suggBody");
+  if (!data || !data.ok) { body.innerHTML = '<tr><td colspan="5" class="dim">加载失败</td></tr>'; return; }
+  var pending = (data.suggestions || []).filter(function (x) { return x.status === "pending"; }).length;
+  $("navSuggCnt").textContent = pending || "";
+  var labels = { pending: "待审核", valid: "有效", invalid: "未通过" };
+  body.innerHTML = (data.suggestions || []).map(function (x) {
+    return "<tr><td>" + fmtTime(x.created_at) + "</td><td>" + esc(x.nickname) + " @" + esc(x.username) +
+      "</td><td>" + esc(x.body) + "</td><td>" + (labels[x.status] || x.status) + "</td><td>" +
+      '<button data-sugg-valid="' + x.id + '">有效</button>' +
+      '<button data-sugg-invalid="' + x.id + '">未通过</button>' +
+      (x.status !== "pending" ? '<button data-sugg-pending="' + x.id + '">重置</button>' : "") +
+      "</td></tr>";
+  }).join("") || '<tr><td colspan="5" class="dim">暂无建议</td></tr>';
+  [["valid", "data-sugg-valid"], ["invalid", "data-sugg-invalid"], ["pending", "data-sugg-pending"]]
+    .forEach(function (pair) {
+      body.querySelectorAll("[" + pair[1] + "]").forEach(function (b) {
+        b.onclick = function () {
+          api("/api/admin/suggestions", "POST",
+            { id: Number(b.getAttribute(pair[1])), status: pair[0] }).then(refresh);
+        };
+      });
+    });
 }
 function renderLogs(data) {
   var body = $("logsBody");
