@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ykx-admin">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>ykx-chess 数据管理器</title>
+<style>
+  :root { --bg:#eef1f6; --panel:#fff; --line:#dfe5ee; --text:#17202e; --dim:#68758a;
+    --blue:#2f6fed; --red:#d64545; --green:#1f9d57; --amber:#b97d10;
+    --shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06); }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:12px 22px; background:#131c2b; color:#fff; position:sticky; top:0; z-index:50;
+    box-shadow:0 2px 10px rgba(10,16,28,.25); }
+  header h1 { font-size:16px; margin:0; letter-spacing:.2px; }
+  header h1 .tag { background:var(--blue); color:#fff; font-size:10px; font-weight:800;
+    padding:2px 7px; border-radius:999px; vertical-align:2px; margin-left:8px; letter-spacing:.6px; }
+  header .sub { color:#93a3bb; font-size:12px; margin-top:2px; }
+  header button { background:#1e2a3f; border-color:#31435f; color:#dbe5f3; }
+  header button:hover { background:#27374f; }
+  main { max-width:1280px; margin:0 auto; padding:0 0 48px; }
+  .content { padding:20px 16px 0; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:18px; margin-bottom:16px; box-shadow:var(--shadow); }
+  .panel h2 { font-size:13px; margin:0 0 14px; letter-spacing:.4px; color:#2a3648;
+    display:flex; align-items:center; gap:8px; }
+  .panel h2::before { content:""; width:4px; height:15px; border-radius:2px; background:var(--blue); }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; }
+  .card { border:1px solid var(--line); border-radius:12px; padding:14px; background:linear-gradient(180deg,#fff,#f8fafd); }
+  .card .k { color:var(--dim); font-size:12px; }
+  .card .v { font-size:22px; font-weight:800; margin-top:3px; font-variant-numeric:tabular-nums; }
+  .card.warn .v { color:var(--amber); }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th, td { text-align:left; padding:9px 7px; border-bottom:1px solid #edf1f6; vertical-align:middle; }
+  th { color:var(--dim); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.5px;
+    border-bottom:1px solid var(--line); }
+  tbody tr:hover { background:#f6f9fe; }
+  .badge { display:inline-block; padding:1px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#e8eefc; color:var(--blue); }
+  .badge.dev { background:#f0e8fc; color:#7c4dff; }
+  .badge.live { background:#e4f5ec; color:var(--green); }
+  .badge.banned { background:#fbe7e7; color:var(--red); }
+  .badge.member { background:#fdf3d7; color:#9a7400; }
+  .badge.pending { background:#e8eefc; color:var(--blue); }
+  .badge.locked { background:#fdf3e0; color:var(--amber); }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#c4cdd9; margin-right:6px; vertical-align:1px; }
+  .dot.on { background:var(--green); box-shadow:0 0 0 3px rgba(31,157,87,.18); }
+  button { font:inherit; font-size:12.5px; padding:7px 12px; border-radius:8px; border:1px solid var(--line);
+    background:var(--panel); color:var(--text); cursor:pointer; min-height:34px; transition:background .12s,border-color .12s; }
+  button:hover { background:#f2f6fd; border-color:#c3d2ea; }
+  button.primary { background:var(--blue); border-color:var(--blue); color:#fff; font-weight:700; }
+  button.primary:hover { background:#255fd4; }
+  button.danger { color:var(--red); }
+  button.danger:hover { background:#fdf0f0; border-color:#f0c4c4; }
+  button:disabled { opacity:.5; cursor:default; }
+  input, select { font:inherit; font-size:14px; padding:9px 11px; border:1px solid var(--line);
+    border-radius:8px; background:#fff; color:var(--text); }
+  input:focus, select:focus { outline:2px solid rgba(47,111,237,.35); border-color:var(--blue); }
+  .login { max-width:380px; margin:9vh auto 0; padding:26px; }
+  .login input { width:100%; font-size:16px; }
+  .login .field { margin-bottom:12px; }
+  .err { color:var(--red); font-size:13px; min-height:18px; }
+  .dim { color:var(--dim); font-size:12px; }
+  .actions { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .scroll { overflow-x:auto; }
+  .editor { border:1px solid var(--blue); border-radius:12px; padding:14px; margin-bottom:12px; background:#f7faff; }
+  .editor h3 { margin:0 0 10px; font-size:14px; }
+  .editor label { display:flex; align-items:center; gap:8px; font-size:13px; margin-bottom:8px; }
+  .editor input[type="checkbox"] { width:18px; height:18px; }
+  .editor input[type="number"] { width:140px; }
+  .toolbar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .toolbar input[type="search"] { width:220px; padding:8px 10px; }
+  .chip { border-radius:999px; padding:5px 12px; font-size:12px; min-height:30px; }
+  .chip.active { background:var(--blue); border-color:var(--blue); color:#fff; font-weight:700; }
+  .alert { background:#fff8e6; border:1px solid #f0d48a; color:#8a6400; border-radius:12px;
+    padding:11px 14px; margin-bottom:16px; font-size:13px; }
+  td .actions button { padding:4px 8px; font-size:12px; min-height:28px; }
+  @media (max-width:640px) { header { padding:10px 14px; } main { padding:14px 10px 40px; } .panel { padding:14px; } }
+
+  .layout { display:flex; align-items:flex-start; }
+  .sidebar { width:188px; flex:0 0 188px; position:sticky; top:57px; height:calc(100vh - 57px);
+    background:#131c2b; color:#c7d3e6; padding:16px 10px; overflow-y:auto; }
+  .sidebar .nav-title { font-size:10px; letter-spacing:1.2px; color:#66788f; padding:10px 10px 6px; }
+  .nav-item { display:flex; align-items:center; gap:9px; width:100%; text-align:left;
+    background:transparent; border:0; color:#c7d3e6; padding:9px 10px; border-radius:9px;
+    font-size:13px; cursor:pointer; min-height:36px; }
+  .nav-item:hover { background:#1e2a3f; }
+  .nav-item.active { background:var(--blue); color:#fff; font-weight:700; }
+  .nav-item .cnt { margin-left:auto; background:#27374f; color:#aebdd2; font-size:11px;
+    padding:1px 7px; border-radius:999px; font-weight:700; }
+  .nav-item.active .cnt { background:rgba(255,255,255,.22); color:#fff; }
+  .content { flex:1; min-width:0; }
+  @media (max-width:760px) {
+    .sidebar { width:56px; flex-basis:56px; padding:12px 6px; }
+    .sidebar .nav-label, .sidebar .nav-title, .nav-item .cnt { display:none; }
+    .nav-item { justify-content:center; padding:10px 4px; }
+  }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>ykx-chess 数据管理器<span class="tag">ADMIN</span></h1>
+    <div class="sub" id="who">未登录</div>
+  </div>
+  <div class="actions">
+    <span class="sub" id="updatedAt"></span>
+    <button id="autoBtn" hidden>自动刷新：关</button>
+    <button id="refreshBtn" hidden>刷新</button>
+    <button id="logoutBtn" hidden>退出登录</button>
+  </div>
+</header>
+<main>
+  <section class="panel login" id="loginPanel">
+    <h2>开发者登录</h2>
+    <div class="field"><input id="username" placeholder="用户名" autocomplete="username" /></div>
+    <div class="field"><input id="password" type="password" placeholder="密码" autocomplete="current-password" /></div>
+    <div class="err" id="loginErr"></div>
+    <button class="primary" id="loginBtn" style="width:100%">登录</button>
+    <p class="dim">仅 developer 角色账号可查看和管理数据。登录令牌只存在本机浏览器会话里。</p>
+  </section>
+
+  <section id="dash" hidden>
+   <div class="layout">
+    <nav class="sidebar">
+      <div class="nav-title">管理</div>
+      <button class="nav-item active" data-nav="overview">▦<span class="nav-label">总览</span></button>
+      <button class="nav-item" data-nav="users">👥<span class="nav-label">用户</span><span class="cnt" id="navUserCnt"></span></button>
+      <button class="nav-item" data-nav="rooms">♟<span class="nav-label">联机房间</span><span class="cnt" id="navRoomCnt"></span></button>
+      <button class="nav-item" data-nav="messages">💬<span class="nav-label">聊天审查</span></button>
+      <div class="nav-title">系统</div>
+      <button class="nav-item" data-nav="maintenance">🛠<span class="nav-label">维护模式</span></button>
+      <button class="nav-item" data-nav="reports">🚩<span class="nav-label">举报处理</span><span class="cnt" id="navReportCnt"></span></button>
+      <button class="nav-item" data-nav="logs">📋<span class="nav-label">操作日志</span></button>
+      <button class="nav-item" data-nav="system">⚙<span class="nav-label">系统工具</span></button>
+    </nav>
+    <div class="content">
+    <div class="panel" data-section="overview">
+      <h2>总览</h2>
+      <div class="cards" id="cards"></div>
+    </div>
+    <div class="panel" data-section="overview">
+      <h2>近 14 天趋势</h2>
+      <div id="chartBox" class="dim">加载中…</div>
+      <div class="dim" style="margin-top:8px">
+        <span style="color:#2f6fed">■</span> 新注册
+        <span style="color:#1f9d57;margin-left:12px">■</span> 新房间
+        <span style="color:#b97d10;margin-left:12px">■</span> 聊天消息
+      </div>
+    </div>
+    <div class="alert" id="pendingAlert" data-section="overview users" hidden></div>
+    <div class="panel" data-section="maintenance">
+      <h2>维护模式</h2>
+      <p class="dim" style="font-size:13px;margin:0 0 10px">开启后普通用户与会员禁止一切操作（登录、联机、聊天、同步），只有开发者可正常使用。前端会显示维护提示条。</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <span id="maintenanceState" style="font-weight:600">读取中…</span>
+        <input type="text" id="maintenanceMessage" placeholder="维护说明（可选，如：今晚升级）" style="flex:1;min-width:180px" />
+        <button class="danger" id="maintenanceOn">开启维护</button>
+        <button id="maintenanceOff">关闭维护</button>
+      </div>
+      <div style="margin-top:14px;border-top:1px solid #e5e9f0;padding-top:12px">
+        <div style="font-weight:600;margin-bottom:8px">定时维护
+          <select id="schedTz" style="margin-left:8px">
+            <option value="Asia/Shanghai">按北京时间填写</option>
+            <option value="UTC">按 UTC+0 填写</option>
+            <option value="America/Los_Angeles">按 LAX 洛杉矶时间填写</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <label style="font-size:13px">开始 <input type="datetime-local" id="schedStart" /></label>
+          <label style="font-size:13px">结束 <input type="datetime-local" id="schedEnd" /></label>
+          <button id="schedSave">保存定时</button>
+          <button id="schedClear">取消定时</button>
+        </div>
+        <div id="schedInfo" class="dim" style="font-size:13px;margin-top:8px"></div>
+        <table style="margin-top:10px;font-size:13px;border-collapse:collapse">
+          <tr><th style="text-align:left;padding:4px 12px 4px 0">时区</th><th style="text-align:left;padding:4px 12px 4px 0">当前时间</th><th style="text-align:left;padding:4px 0">维护开始</th><th style="text-align:left;padding:4px 0 4px 12px">维护结束</th></tr>
+          <tr><td style="padding:4px 12px 4px 0">北京 (UTC+8)</td><td id="tzBeijingNow" style="padding:4px 12px 4px 0">-</td><td id="tzBeijingStart">-</td><td id="tzBeijingEnd" style="padding-left:12px">-</td></tr>
+          <tr><td style="padding:4px 12px 4px 0">UTC+0</td><td id="tzUtcNow" style="padding:4px 12px 4px 0">-</td><td id="tzUtcStart">-</td><td id="tzUtcEnd" style="padding-left:12px">-</td></tr>
+          <tr><td style="padding:4px 12px 4px 0">LAX 洛杉矶</td><td id="tzLaxNow" style="padding:4px 12px 4px 0">-</td><td id="tzLaxStart">-</td><td id="tzLaxEnd" style="padding-left:12px">-</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="panel" data-section="users">
+      <h2>用户</h2>
+      <div class="toolbar">
+        <input type="search" id="userSearch" placeholder="搜索用户名 / 昵称" />
+        <button class="chip active" data-user-filter="all">全部</button>
+        <button class="chip" data-user-filter="pending">会员申请</button>
+        <button class="chip" data-user-filter="member">会员</button>
+        <button class="chip" data-user-filter="developer">开发者</button>
+        <button class="chip" data-user-filter="banned">已封禁</button>
+      </div>
+      <div class="editor" id="permEditor" hidden>
+        <h3 id="permTitle">权限管理</h3>
+        <label><input type="checkbox" id="permOnline" /> 允许联机对战（加入房间）</label>
+        <label><input type="checkbox" id="permCreate" /> 允许创建房间</label>
+        <label>每日建房上限
+          <input type="number" id="permLimit" min="-1" max="10000" placeholder="默认 20" />
+          <span class="dim">留空=默认 20，-1=不限，0=禁止建房；按北京时间计</span>
+        </label>
+        <div class="actions">
+          <button class="primary" id="permSave">保存权限</button>
+          <button id="permCancel">取消</button>
+        </div>
+      </div>
+      <div class="scroll"><table>
+        <thead><tr><th>ID</th><th>用户名</th><th>昵称</th><th>角色</th><th>会员</th><th>ELO</th><th>状态</th><th>今日建房</th><th>注册时间</th><th>云端数据</th><th>会话</th><th>操作</th></tr></thead>
+        <tbody id="usersBody"></tbody>
+      </table></div>
+    </div>
+    <div class="panel" data-section="messages">
+      <h2>聊天审查（最近 50 条）</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>房间</th><th>用户</th><th>内容</th><th>时间</th><th>操作</th></tr></thead>
+        <tbody id="messagesBody"></tbody>
+      </table></div>
+    </div>
+    <div class="panel" data-section="rooms">
+      <h2>联机房间（最近 50）</h2>
+      <div class="toolbar">
+        <button class="chip active" data-room-filter="all">全部</button>
+        <button class="chip" data-room-filter="waiting">等待中</button>
+        <button class="chip" data-room-filter="active">进行中</button>
+        <button class="chip" data-room-filter="finished">已结束</button>
+      </div>
+      <div class="scroll"><table>
+        <thead><tr><th>邀请码</th><th>白方</th><th>黑方</th><th>状态</th><th>步数</th><th>结果</th><th>更新时间</th><th>操作</th></tr></thead>
+        <tbody id="roomsBody"></tbody>
+      </table></div>
+    </div>
+    <div class="panel" data-section="reports">
+      <h2>举报处理</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>时间</th><th>举报人</th><th>被举报</th><th>原因</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody id="reportsBody"></tbody>
+      </table></div>
+    </div>
+    <div class="panel" data-section="logs">
+      <h2>操作日志（最近 100 条）</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>时间</th><th>操作者</th><th>操作</th><th>对象</th><th>详情</th></tr></thead>
+        <tbody id="logsBody"></tbody>
+      </table></div>
+    </div>
+    <div class="panel" data-section="system">
+      <h2>系统工具</h2>
+      <div style="font-weight:600;font-size:13px;margin-bottom:8px">全站通知广播</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+        <input type="text" id="bcTitle" placeholder="通知标题" style="flex:1;min-width:160px" />
+        <input type="text" id="bcBody" placeholder="通知内容（可选）" style="flex:2;min-width:200px" />
+        <button class="primary" id="bcSend">发送给所有用户</button>
+        <button id="bcSendSelected">发送给勾选用户</button>
+      </div>
+      <div style="font-size:12px;color:#5b6b82;margin:-8px 0 16px">批量发送：在「用户」页勾选用户后点「发送给勾选用户」；单人发送：用户行「发通知」按钮。</div>
+      <div style="font-weight:600;font-size:13px;margin-bottom:8px">数据清理</div>
+      <div class="actions" style="margin-bottom:16px">
+        <button data-cleanup="sessions">清理过期会话</button>
+        <button data-cleanup="rooms">清理 30 天前已结束房间</button>
+        <button data-cleanup="messages">清理 90 天前聊天</button>
+        <button data-cleanup="ip_events">清理限流记录</button>
+      </div>
+      <div style="font-weight:600;font-size:13px;margin-bottom:8px">数据导出</div>
+      <div class="actions">
+        <button id="exportUsers">导出用户 CSV</button>
+        <button id="exportRooms">导出房间 CSV</button>
+      </div>
+      <p class="dim" style="margin-top:14px">快捷链接：
+        <a href="https://ykx-chess.pages.dev/" target="_blank" rel="noopener">主站</a> ·
+        <a href="https://github.com/xieyuke2026-cpu/ykxchess" target="_blank" rel="noopener">GitHub 仓库</a> ·
+        <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Cloudflare 控制台</a>
+      </p>
+    </div>
+    </div>
+   </div>
+  </section>
+<div id="detailModal" hidden style="position:fixed;inset:0;background:rgba(10,16,28,.5);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#fff;border-radius:14px;max-width:640px;width:100%;max-height:86vh;overflow-y:auto;padding:20px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 id="detailTitle" style="margin:0;font-size:15px">用户详情</h3>
+      <button id="detailClose">关闭</button>
+    </div>
+    <div id="detailBody" style="font-size:13px;margin-top:12px">加载中…</div>
+  </div>
+</div>
+</main>
+<script>
+"use strict";
+var API = "https://ykx-chess.pages.dev";
+var token = localStorage.getItem("ykx-admin-token") ||
+  (document.cookie.match(/(?:^|; )ykx-admin-token=([^;]*)/) || [])[1] || "";
+token = decodeURIComponent(token);
+var me = null;
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function fmtTime(ms) {
+  if (!ms) return "—";
+  var d = new Date(ms);
+  function p(n) { return (n < 10 ? "0" : "") + n; }
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function api(path, method, body) {
+  var headers = { "Content-Type": "application/json" };
+  if (token) headers.Authorization = "Bearer " + token;
+  return fetch(API + path, {
+    method: method || "GET",
+    headers: headers,
+    body: body ? JSON.stringify(body) : undefined
+  }).then(function (res) {
+    return res.json().catch(function () { return { ok: false, error: "服务器响应异常" }; });
+  });
+}
+function showDash() {
+  $("loginPanel").hidden = true;
+  $("dash").hidden = false;
+  $("refreshBtn").hidden = false;
+  $("autoBtn").hidden = false;
+  $("logoutBtn").hidden = false;
+  $("who").textContent = me ? me.nickname + "（@" + me.username + "）· 开发者" : "";
+}
+function showLogin(msg) {
+  token = "";
+  localStorage.removeItem("ykx-admin-token");
+  document.cookie = "ykx-admin-token=; max-age=0; path=/; SameSite=Lax";
+  $("loginPanel").hidden = false;
+  $("dash").hidden = true;
+  $("refreshBtn").hidden = true;
+  $("autoBtn").hidden = true;
+  $("logoutBtn").hidden = true;
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; $("autoBtn").textContent = "自动刷新：关"; }
+  $("who").textContent = "未登录";
+  if (msg) $("loginErr").textContent = msg;
+}
+var userFilter = "all", roomFilter = "all", autoTimer = null;
+function renderUsers() {
+  var q = ($("userSearch").value || "").trim().toLowerCase();
+  var list = (window._users || []).filter(function (u) {
+    if (userFilter === "pending" && !(u.member_application === "pending" && !u.member)) return false;
+    if (userFilter === "member" && !u.member) return false;
+    if (userFilter === "developer" && u.role !== "developer") return false;
+    if (userFilter === "banned" && !u.banned) return false;
+    if (q && (u.username + " " + u.nickname).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+  $("usersBody").innerHTML = list.map(userRow).join("") ||
+    '<tr><td colspan="12" class="dim">没有符合条件的用户</td></tr>';
+  bindActions();
+}
+function renderRooms() {
+  var list = (window._rooms || []).filter(function (r) {
+    return roomFilter === "all" || r.status === roomFilter;
+  });
+  $("roomsBody").innerHTML = list.map(function (r) {
+      var status = r.status === "waiting" ? "等待加入" : r.status === "active" ? "进行中" : "已结束";
+      return "<tr><td><strong>" + esc(r.code) + "</strong></td>" +
+        "<td>" + esc(r.white ? r.white.username : "—") + "</td>" +
+        "<td>" + esc(r.black ? r.black.username : "—") + "</td>" +
+        '<td><span class="badge' + (r.status === "active" ? " live" : "") + '">' + status + "</span></td>" +
+        "<td>" + r.moves.length + "</td>" +
+        "<td>" + esc(r.result ? r.result + " " + (r.reason || "") : "—") + "</td>" +
+        "<td>" + fmtTime(r.updatedAt) + "</td>" +
+        '<td><button class="danger" data-del-room="' + r.id + '" data-code="' + esc(r.code) + '">删除</button></td></tr>';
+    }).join("") || '<tr><td colspan="8" class="dim">没有符合条件的房间</td></tr>';
+  bindActions();
+}
+function userRow(u) {
+      var dev = u.role === "developer";
+      var locked = u.locked_until && u.locked_until > Date.now();
+      var status = u.banned
+        ? '<span class="badge banned">已封禁' + (u.ban_reason ? "：" + esc(u.ban_reason) : "") +
+          (u.ban_until ? "（至 " + fmtTime(u.ban_until) + "）" : "（永久）") + "</span>"
+        : locked ? '<span class="badge locked">登录锁定中</span>'
+        : '<span class="badge live">正常</span>';
+      var limit = dev ? -1 : (u.room_daily_limit == null ? (u.member ? 50 : 20) : u.room_daily_limit);
+      var roomsToday = (u.rooms_today || 0) + " / " + (limit < 0 ? "不限" : limit);
+      return "<tr><td><input type=\"checkbox\" class=\"user-check\" value=\"" + u.id + "\"> " + u.id + '</td><td><span class="dot' + (u.online ? " on" : "") + '"></span>' + esc(u.username) +
+        '<div class="dim">' + (u.online ? "在线" : (u.last_seen_at ? fmtTime(u.last_seen_at) + " 活跃" : "未活跃")) + "</div></td><td>" + esc(u.nickname) + "</td>" +
+        '<td><span class="badge' + (dev ? " dev" : "") + '">' + (dev ? "开发者" : "用户") + "</span></td>" +
+        "<td>" + (u.member ? '<span class="badge member">会员</span>'
+          : u.member_application === "pending" ? '<span class="badge pending">申请中</span>'
+          : '<span class="dim">—</span>') + "</td>" +
+        "<td>" + (dev ? 676767 : (u.elo || 1200)) + '<span class="dim"> / ' + (u.online_games || 0) + "局</span></td>" +
+        "<td>" + status + (u.chat_muted ? ' <span class="badge banned">禁言' + (u.chat_muted_until ? "至" + fmtTime(u.chat_muted_until) : "") + '</span>' : "") + "</td><td>" + roomsToday + "</td>" +
+        "<td>" + fmtTime(u.created_at) + "</td>" +
+        "<td>" + (u.data_version == null ? "无" : "v" + u.data_version + " · " + (u.data_bytes || 0) + " B") + "</td>" +
+        "<td>" + u.sessions + "</td>" +
+        '<td><div class="actions">' +
+        '<button data-detail="' + u.id + '" data-name="' + esc(u.username) + '">详情</button>' +
+        '<button data-perm="' + u.id + '">权限</button>' +
+        (u.member_application === "pending" && !u.member
+          ? '<button data-member-approve="' + u.id + '">批准会员</button><button data-member-reject="' + u.id + '">拒绝申请</button>'
+          : u.member
+            ? '<button data-member-remove="' + u.id + '">取消会员</button>'
+            : '<button data-member-add="' + u.id + '">添加会员</button>') +
+        (u.chat_muted
+          ? '<button data-unmute="' + u.id + '">解除禁言</button>'
+          : '<button data-mute="' + u.id + '">禁言</button>') +
+        '<button data-notify="' + u.id + '" data-name="' + esc(u.username) + '">发通知</button>' +
+        '<button data-role="' + u.id + '" data-next="' + (dev ? "user" : "developer") + '">' + (dev ? "取消开发者" : "设为开发者") + "</button>" +
+        (u.banned
+          ? '<button data-unban="' + u.id + '">解封</button>'
+          : '<button class="danger" data-ban="' + u.id + '" data-name="' + esc(u.username) + '">封禁</button>') +
+        '<button data-reset="' + u.id + '">重置密码</button>' +
+        '<button data-force-logout="' + u.id + '">强制下线</button>' +
+        (locked ? '<button data-unlock="' + u.id + '">解除锁定</button>' : "") +
+        '<button class="danger" data-del-user="' + u.id + '" data-name="' + esc(u.username) + '">删除</button>' +
+        "</div></td></tr>";
+}
+function refresh() {
+  return Promise.all([
+    api("/api/admin/overview"),
+    api("/api/admin/users"),
+    api("/api/admin/rooms"),
+    api("/api/admin/messages"),
+    api("/api/admin/maintenance"),
+    api("/api/admin/stats"),
+    api("/api/admin/logs"),
+    api("/api/admin/reports")
+  ]).then(function (results) {
+    var overview = results[0], users = results[1], rooms = results[2], messages = results[3];
+    var maint = results[4];
+    renderChart(results[5]);
+    renderLogs(results[6]);
+    renderReports(results[7]);
+    if (maint && maint.ok) {
+      $("maintenanceState").textContent = maint.maintenance ? "🔴 维护中" : "🟢 正常运行";
+      $("maintenanceState").style.color = maint.maintenance ? "#c0392b" : "#1e8449";
+      if (maint.message) $("maintenanceMessage").value = maint.message;
+      window._sched = maint.schedule || null;
+      renderSched();
+    }
+    if (!overview.ok) { showLogin(overview.error || "登录已过期"); return; }
+    var c = overview.counts;
+    var cards = [
+      ["注册用户", c.users], ["有效会话", c.sessions], ["房间总数", c.rooms],
+      ["进行中房间", c.active_rooms], ["等待中房间", c.waiting_rooms], ["云端数据行", c.data_rows]
+    ];
+    $("cards").innerHTML = cards.map(function (x) {
+      return '<div class="card"><div class="k">' + x[0] + '</div><div class="v">' + x[1] + "</div></div>";
+    }).join("");
+    window._users = users.users || [];
+    $("navUserCnt").textContent = window._users.length;
+    window._rooms = rooms.rooms || [];
+    $("navRoomCnt").textContent = window._rooms.length;
+    var pending = window._users.filter(function (u) {
+      return u.member_application === "pending" && !u.member;
+    });
+    var alertBox = $("pendingAlert");
+    if (pending.length) {
+      alertBox.hidden = false;
+      alertBox.textContent = "有 " + pending.length + " 个会员申请待审批：" +
+        pending.map(function (u) { return u.nickname + "（@" + u.username + "）"; }).join("、");
+    } else {
+      alertBox.hidden = true;
+    }
+    var memberCount = window._users.filter(function (u) { return u.member; }).length;
+    var onlineCount = window._users.filter(function (u) { return u.online; }).length;
+    $("cards").innerHTML += '<div class="card"><div class="k">当前在线</div><div class="v">' + onlineCount + "</div></div>";
+    $("cards").innerHTML += '<div class="card"><div class="k">会员</div><div class="v">' + memberCount + "</div></div>" +
+      '<div class="card' + (pending.length ? " warn" : "") + '"><div class="k">待审批申请</div><div class="v">' + pending.length + "</div></div>";
+    $("updatedAt").textContent = "更新于 " + fmtTime(Date.now());
+    renderUsers();
+    renderRooms();
+    $("messagesBody").innerHTML = (messages.messages || []).map(function (m) {
+      return "<tr><td>" + esc(m.room_code) + "</td><td>" + esc(m.nickname) + "</td>" +
+        "<td>" + (m.deleted ? '<span class="dim">[已删除] </span>' : "") + esc(m.text) + "</td>" +
+        "<td>" + fmtTime(m.created_at) + "</td>" +
+        '<td>' + (m.deleted ? "" : '<button class="danger" data-del-msg="' + m.id + '">删除</button>') + "</td></tr>";
+    }).join("") || '<tr><td colspan="5" class="dim">还没有聊天消息</td></tr>';
+    bindActions();
+  }).catch(function () { showLogin("连不上服务器"); });
+}
+var editingUserId = null;
+function openPermEditor(u) {
+  editingUserId = u.id;
+  var perms = {};
+  try { perms = JSON.parse(u.permissions || "{}") || {}; } catch (e) { perms = {}; }
+  $("permTitle").textContent = "权限管理 · " + u.username;
+  $("permOnline").checked = perms.online !== false;
+  $("permCreate").checked = perms.createRoom !== false;
+  $("permLimit").value = u.room_daily_limit == null ? "" : u.room_daily_limit;
+  $("permEditor").hidden = false;
+  $("permEditor").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+$("permCancel").onclick = function () { $("permEditor").hidden = true; editingUserId = null; };
+$("permSave").onclick = function () {
+  if (!editingUserId) return;
+  var raw = $("permLimit").value.trim();
+  api("/api/admin/users/" + editingUserId + "/permissions", "POST", {
+    online: $("permOnline").checked,
+    createRoom: $("permCreate").checked,
+    roomDailyLimit: raw === "" ? null : Number(raw)
+  }).then(function (data) {
+    if (!data.ok) { alert(data.error || "保存失败"); return; }
+    $("permEditor").hidden = true;
+    editingUserId = null;
+    refresh();
+  });
+};
+function bindActions() {
+  document.querySelectorAll("[data-perm]").forEach(function (btn) {
+    btn.onclick = function () {
+      var u = (window._users || []).find(function (x) { return x.id === Number(btn.getAttribute("data-perm")); });
+      if (u) openPermEditor(u);
+    };
+  });
+  document.querySelectorAll("[data-ban]").forEach(function (btn) {
+    btn.onclick = function () {
+      var reason = prompt("封禁用户 " + btn.getAttribute("data-name") + "，填写原因（可留空）。封禁后立即下线且无法登录。");
+      if (reason === null) return;
+      var hours = prompt("封禁时长（小时）：留空或填 0 = 永久封禁；如 1 / 24 / 168（7天）到期自动解封。", "");
+      if (hours === null) return;
+      api("/api/admin/users/" + btn.getAttribute("data-ban") + "/ban", "POST",
+        { banned: true, reason: reason, durationHours: Number(hours) || 0 }).then(refresh);
+    };
+  });
+  document.querySelectorAll("[data-unban]").forEach(function (btn) {
+    btn.onclick = function () {
+      api("/api/admin/users/" + btn.getAttribute("data-unban") + "/ban", "POST",
+        { banned: false }).then(refresh);
+    };
+  });
+  document.querySelectorAll("[data-force-logout]").forEach(function (btn) {
+    btn.onclick = function () {
+      if (!confirm("强制该用户所有设备下线？")) return;
+      api("/api/admin/users/" + btn.getAttribute("data-force-logout") + "/force-logout", "POST", {}).then(refresh);
+    };
+  });
+  document.querySelectorAll("[data-unlock]").forEach(function (btn) {
+    btn.onclick = function () {
+      api("/api/admin/users/" + btn.getAttribute("data-unlock") + "/unlock", "POST", {}).then(refresh);
+    };
+  });
+  [["data-member-approve","approve"],["data-member-reject","reject"],
+   ["data-member-add","add"],["data-member-remove","remove"]].forEach(function (pair) {
+    document.querySelectorAll("[" + pair[0] + "]").forEach(function (btn) {
+      btn.onclick = function () {
+        api("/api/admin/users/" + btn.getAttribute(pair[0]) + "/member", "POST",
+          { action: pair[1] }).then(refresh);
+      };
+    });
+  });
+  document.querySelectorAll("[data-mute]").forEach(function (btn) {
+    btn.onclick = function () {
+      var h = prompt("禁言时长（小时），留空或 0 = 永久", "24");
+      if (h === null) return;
+      api("/api/admin/users/" + btn.getAttribute("data-mute") + "/mute", "POST",
+        { muted: true, hours: Number(h) || 0 }).then(refresh);
+    };
+  });
+  document.querySelectorAll("[data-notify]").forEach(function (btn) {
+    btn.onclick = function () {
+      var title = prompt("发给 " + btn.getAttribute("data-name") + " 的通知标题");
+      if (!title) return;
+      var body = prompt("通知内容（可留空）") || "";
+      api("/api/admin/notify", "POST",
+        { userIds: [Number(btn.getAttribute("data-notify"))], title: title, body: body })
+        .then(function (d) { alert(d.ok ? "已发送" : (d.error || "失败")); });
+    };
+  });
+  document.querySelectorAll("[data-unmute]").forEach(function (btn) {
+    btn.onclick = function () {
+      api("/api/admin/users/" + btn.getAttribute("data-unmute") + "/mute", "POST",
+        { muted: false }).then(refresh);
+    };
+  });
+  document.querySelectorAll("[data-del-msg]").forEach(function (btn) {
+    btn.onclick = function () {
+      api("/api/admin/messages/" + btn.getAttribute("data-del-msg"), "DELETE").then(refresh);
+    };
+  });
+  document.querySelectorAll("[data-role]").forEach(function (btn) {
+    btn.onclick = function () {
+      api("/api/admin/users/" + btn.getAttribute("data-role") + "/role", "POST",
+        { role: btn.getAttribute("data-next") }).then(refresh);
+    };
+  });
+  document.querySelectorAll("[data-reset]").forEach(function (btn) {
+    btn.onclick = function () {
+      var pw = prompt("输入新密码（至少 6 位）。重置后该用户所有登录会话失效。");
+      if (!pw) return;
+      api("/api/admin/users/" + btn.getAttribute("data-reset") + "/reset-password", "POST",
+        { password: pw }).then(function (data) {
+          alert(data.ok ? "密码已重置" : (data.error || "重置失败"));
+          refresh();
+        });
+    };
+  });
+  document.querySelectorAll("[data-del-user]").forEach(function (btn) {
+    btn.onclick = function () {
+      if (!confirm("删除用户 " + btn.getAttribute("data-name") + "？云端数据和会话会一并删除，不可恢复。")) return;
+      api("/api/admin/users/" + btn.getAttribute("data-del-user"), "DELETE").then(refresh);
+    };
+  });
+  document.querySelectorAll("[data-del-room]").forEach(function (btn) {
+    btn.onclick = function () {
+      if (!confirm("删除房间 " + btn.getAttribute("data-code") + "？")) return;
+      api("/api/admin/rooms/" + btn.getAttribute("data-del-room"), "DELETE").then(refresh);
+    };
+  });
+}
+$("loginBtn").onclick = function () {
+  $("loginErr").textContent = "";
+  api("/api/auth/login", "POST", {
+    username: $("username").value.trim(),
+    password: $("password").value
+  }).then(function (data) {
+    if (!data.ok) { $("loginErr").textContent = data.error || "登录失败"; return; }
+    if (data.user.role !== "developer") {
+      $("loginErr").textContent = "这个账号不是开发者，无法进入管理器";
+      return;
+    }
+    token = data.token;
+    me = data.user;
+    localStorage.setItem("ykx-admin-token", token);
+    document.cookie = "ykx-admin-token=" + encodeURIComponent(token) + "; max-age=" + 30 * 86400 + "; path=/; SameSite=Lax";
+    showDash();
+    refresh();
+  }).catch(function () { $("loginErr").textContent = "连不上服务器"; });
+};
+$("password").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") $("loginBtn").click();
+});
+$("refreshBtn").onclick = refresh;
+$("autoBtn").onclick = function () {
+  if (autoTimer) {
+    clearInterval(autoTimer); autoTimer = null;
+    $("autoBtn").textContent = "自动刷新：关";
+  } else {
+    autoTimer = setInterval(refresh, 30000);
+    $("autoBtn").textContent = "自动刷新：30 秒";
+  }
+};
+$("userSearch").addEventListener("input", renderUsers);
+document.querySelectorAll("[data-user-filter]").forEach(function (btn) {
+  btn.onclick = function () {
+    userFilter = btn.getAttribute("data-user-filter");
+    document.querySelectorAll("[data-user-filter]").forEach(function (b) {
+      b.classList.toggle("active", b === btn);
+    });
+    renderUsers();
+  };
+});
+document.querySelectorAll("[data-room-filter]").forEach(function (btn) {
+  btn.onclick = function () {
+    roomFilter = btn.getAttribute("data-room-filter");
+    document.querySelectorAll("[data-room-filter]").forEach(function (b) {
+      b.classList.toggle("active", b === btn);
+    });
+    renderRooms();
+  };
+});
+$("logoutBtn").onclick = function () {
+  api("/api/auth/logout", "POST", {}).finally(function () { showLogin(); });
+};
+if (token) {
+  api("/api/me").then(function (data) {
+    if (data.ok && data.user.role === "developer") {
+      me = data.user;
+      showDash();
+      refresh();
+    } else {
+      showLogin();
+    }
+  }).catch(function () { showLogin(); });
+}
+$("maintenanceOn").addEventListener("click", function () {
+  if (!confirm("开启维护？普通用户与会员将无法进行任何操作。")) return;
+  api("/api/admin/maintenance", "POST", { on: true, message: $("maintenanceMessage").value.trim(), schedule: window._sched || null })
+    .then(function (d) { if (d.ok) refresh(); else alert(d.error || "失败"); });
+});
+$("maintenanceOff").addEventListener("click", function () {
+  api("/api/admin/maintenance", "POST", { on: false, message: "", schedule: window._sched || null })
+    .then(function (d) { if (d.ok) refresh(); else alert(d.error || "失败"); });
+});
+function fmtTz(ts, tz) {
+  if (!ts) return "-";
+  return new Intl.DateTimeFormat("zh-CN", { timeZone: tz, month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ts));
+}
+function renderSched() {
+  var sc = window._sched;
+  var now = Date.now();
+  $("tzBeijingNow").textContent = fmtTz(now, "Asia/Shanghai");
+  $("tzUtcNow").textContent = fmtTz(now, "UTC");
+  $("tzLaxNow").textContent = fmtTz(now, "America/Los_Angeles");
+  $("tzBeijingStart").textContent = sc ? fmtTz(sc.start, "Asia/Shanghai") : "-";
+  $("tzBeijingEnd").textContent = sc ? fmtTz(sc.end, "Asia/Shanghai") : "-";
+  $("tzUtcStart").textContent = sc ? fmtTz(sc.start, "UTC") : "-";
+  $("tzUtcEnd").textContent = sc ? fmtTz(sc.end, "UTC") : "-";
+  $("tzLaxStart").textContent = sc ? fmtTz(sc.start, "America/Los_Angeles") : "-";
+  $("tzLaxEnd").textContent = sc ? fmtTz(sc.end, "America/Los_Angeles") : "-";
+  $("schedInfo").textContent = sc
+    ? (sc.start <= now ? "定时维护进行中，结束后自动恢复" : "已排定，开始前前端会显示维护预告")
+    : "未设置定时维护";
+}
+setInterval(renderSched, 30000);
+function tzToTs(value, tz) {
+  if (!value) return 0;
+  var naive = new Date(value + ":00Z").getTime();
+  var parts = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour12: false,
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(new Date(naive));
+  var m = {};
+  parts.forEach(function (p) { m[p.type] = p.value; });
+  var asUtc = Date.UTC(+m.year, +m.month - 1, +m.day, +m.hour % 24, +m.minute, +m.second);
+  return naive - (asUtc - naive);
+}
+$("schedSave").addEventListener("click", function () {
+  var tz = $("schedTz").value;
+  var start = tzToTs($("schedStart").value, tz);
+  var end = tzToTs($("schedEnd").value, tz);
+  if (!start || !end || end <= start) { alert("请填开始和结束时间，结束必须晚于开始"); return; }
+  api("/api/admin/maintenance", "POST", { on: false, message: "",
+    schedule: { start: start, end: end, message: $("maintenanceMessage").value.trim() } })
+    .then(function (d) { if (d.ok) refresh(); else alert(d.error || "失败"); });
+});
+$("schedClear").addEventListener("click", function () {
+  api("/api/admin/maintenance", "POST", { on: false, message: "", schedule: null })
+    .then(function (d) { if (d.ok) refresh(); else alert(d.error || "失败"); });
+});
+function showSection(name) {
+  document.querySelectorAll("[data-nav]").forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-nav") === name);
+  });
+  document.querySelectorAll("[data-section]").forEach(function (el) {
+    var show = el.getAttribute("data-section").split(" ").indexOf(name) >= 0;
+    if (el.id === "pendingAlert") { el.style.display = show && el.textContent ? "" : "none"; }
+    else { el.hidden = !show; }
+  });
+}
+document.querySelectorAll("[data-nav]").forEach(function (b) {
+  b.addEventListener("click", function () { showSection(b.getAttribute("data-nav")); });
+});
+showSection("overview");
+$("bcSend").addEventListener("click", function () {
+  var title = $("bcTitle").value.trim();
+  if (!title) { alert("先填通知标题"); return; }
+  if (!confirm("把这条通知发给所有用户？")) return;
+  api("/api/admin/broadcast", "POST", { title: title, body: $("bcBody").value.trim() })
+    .then(function (d) { alert(d.ok ? "已发送给 " + d.sent + " 个用户" : (d.error || "失败")); });
+});
+$("bcSendSelected").addEventListener("click", function () {
+  var title = $("bcTitle").value.trim();
+  if (!title) { alert("先填通知标题"); return; }
+  var ids = Array.from(document.querySelectorAll(".user-check:checked")).map(function (c) { return Number(c.value); });
+  if (!ids.length) { alert("先在用户页勾选用户"); return; }
+  if (!confirm("把这条通知发给勾选的 " + ids.length + " 个用户？")) return;
+  api("/api/admin/notify", "POST", { userIds: ids, title: title, body: $("bcBody").value.trim() })
+    .then(function (d) { alert(d.ok ? "已发送给 " + d.sent + " 个用户" : (d.error || "失败")); });
+});
+document.querySelectorAll("[data-cleanup]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    if (!confirm("确定清理？此操作不可恢复。")) return;
+    api("/api/admin/cleanup", "POST", { target: b.getAttribute("data-cleanup") })
+      .then(function (d) { alert(d.ok ? "已清理 " + d.deleted + " 条" : (d.error || "失败")); refresh(); });
+  });
+});
+function downloadCsv(name, rows) {
+  var csv = rows.map(function (r) {
+    return r.map(function (c) { return '"' + String(c == null ? "" : c).replace(/"/g, '""') + '"'; }).join(",");
+  }).join("\n");
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" }));
+  a.download = name;
+  a.click();
+}
+$("exportUsers").addEventListener("click", function () {
+  var rows = [["id","username","nickname","role","member","elo","online_games","banned","online","created_at"]];
+  (window._users || []).forEach(function (u) {
+    rows.push([u.id,u.username,u.nickname,u.role,u.member?1:0,u.elo,u.online_games||0,u.banned?1:0,u.online?1:0,new Date(u.created_at).toISOString()]);
+  });
+  downloadCsv("ykx-chess-users.csv", rows);
+});
+$("exportRooms").addEventListener("click", function () {
+  var rows = [["code","status","white","black","result","reason","public","created_at"]];
+  (window._rooms || []).forEach(function (r) {
+    rows.push([r.code,r.status,r.white_name||"",r.black_name||"",r.result||"",r.reason||"",r.is_public,new Date(r.createdAt).toISOString()]);
+  });
+  downloadCsv("ykx-chess-rooms.csv", rows);
+});
+function renderChart(stats) {
+  var box = $("chartBox");
+  if (!stats || !stats.ok) { box.textContent = "统计加载失败"; return; }
+  var days = stats.days;
+  var max = 1;
+  days.forEach(function (d) { max = Math.max(max, d.users, d.rooms, d.messages); });
+  var W = 720, H = 180, pad = 24, bw = (W - pad * 2) / days.length;
+  var svg = '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto">';
+  days.forEach(function (d, i) {
+    var x = pad + i * bw;
+    var series = [[d.users, "#2f6fed"], [d.rooms, "#1f9d57"], [d.messages, "#b97d10"]];
+    series.forEach(function (sr, j) {
+      var h = Math.round((H - 40) * sr[0] / max);
+      svg += '<rect x="' + (x + 3 + j * (bw / 3 - 2)) + '" y="' + (H - 24 - h) + '" width="' + (bw / 3 - 4) +
+        '" height="' + Math.max(h, sr[0] ? 2 : 0) + '" rx="2" fill="' + sr[1] + '"><title>' +
+        d.date + " " + sr[0] + "</title></rect>";
+    });
+    svg += '<text x="' + (x + bw / 2) + '" y="' + (H - 8) + '" font-size="9" fill="#68758a" text-anchor="middle">' + d.date + "</text>";
+  });
+  svg += "</svg>";
+  box.innerHTML = svg;
+}
+function renderReports(data) {
+  var body = $("reportsBody");
+  if (!data || !data.ok) { body.innerHTML = '<tr><td colspan="6" class="dim">加载失败</td></tr>'; return; }
+  var open = (data.reports || []).filter(function (r) { return r.status === "open"; }).length;
+  $("navReportCnt").textContent = open || "";
+  body.innerHTML = (data.reports || []).map(function (r) {
+    return "<tr><td>" + fmtTime(r.created_at) + "</td><td>" + esc(r.reporter_name) + "</td><td>" +
+      esc(r.target_name) + " #" + r.target_id + "</td><td>" + esc(r.reason) + "</td><td>" +
+      (r.status === "open" ? '<span class="badge banned">待处理</span>' : "已处理") + "</td><td>" +
+      (r.status === "open"
+        ? '<button data-report-close="' + r.id + '">已处理</button>' +
+          '<button data-report-warn="' + r.target_id + '">警告</button>' +
+          '<button data-report-mute="' + r.target_id + '">禁言24h</button>' +
+          '<button class="danger" data-report-ban="' + r.target_id + '" data-name="' + esc(r.target_name) + '">封禁</button>'
+        : "") + "</td></tr>";
+  }).join("") || '<tr><td colspan="6" class="dim">暂无举报</td></tr>';
+  body.querySelectorAll("[data-report-warn]").forEach(function (b) {
+    b.onclick = function () {
+      api("/api/admin/notify", "POST", { userIds: [Number(b.getAttribute("data-report-warn"))],
+        title: "警告", body: "你的行为已被举报，请遵守社区规则，再犯将禁言或封禁。" })
+        .then(function (d) { alert(d.ok ? "警告已发送" : (d.error || "失败")); });
+    };
+  });
+  body.querySelectorAll("[data-report-mute]").forEach(function (b) {
+    b.onclick = function () {
+      api("/api/admin/users/" + b.getAttribute("data-report-mute") + "/mute", "POST",
+        { muted: true, hours: 24 }).then(refresh);
+    };
+  });
+  body.querySelectorAll("[data-report-ban]").forEach(function (b) {
+    b.onclick = function () {
+      if (!confirm("封禁 " + b.getAttribute("data-name") + "？")) return;
+      api("/api/admin/users/" + b.getAttribute("data-report-ban") + "/ban", "POST",
+        { banned: true, reason: "举报处理" }).then(refresh);
+    };
+  });
+  body.querySelectorAll("[data-report-close]").forEach(function (b) {
+    b.onclick = function () {
+      api("/api/admin/reports", "POST", { id: Number(b.getAttribute("data-report-close")), status: "closed" }).then(refresh);
+    };
+  });
+}
+function renderLogs(data) {
+  var body = $("logsBody");
+  if (!data || !data.ok) { body.innerHTML = '<tr><td colspan="5" class="dim">加载失败</td></tr>'; return; }
+  body.innerHTML = (data.logs || []).map(function (l) {
+    return "<tr><td>" + fmtTime(l.created_at) + "</td><td>" + esc(l.actor) + "</td><td>" +
+      esc(l.action) + "</td><td>" + esc(l.target) + '</td><td class="dim">' + esc(l.detail) + "</td></tr>";
+  }).join("") || '<tr><td colspan="5" class="dim">暂无日志</td></tr>';
+}
+$("detailClose").addEventListener("click", function () { $("detailModal").hidden = true; });
+document.addEventListener("click", function (e) {
+  var btn = e.target.closest ? e.target.closest("[data-detail]") : null;
+  if (!btn) return;
+  $("detailTitle").textContent = "用户详情 · @" + btn.getAttribute("data-name");
+  $("detailBody").textContent = "加载中…";
+  $("detailModal").hidden = false;
+  api("/api/admin/users/" + btn.getAttribute("data-detail") + "/detail").then(function (d) {
+    if (!d.ok) { $("detailBody").textContent = d.error || "加载失败"; return; }
+    var html = "<h4>最近对局</h4>" + (d.rooms.length ? d.rooms.map(function (r) {
+      return "<div>" + esc(r.code) + " · " + esc(r.white_name || "?") + " vs " + esc(r.black_name || "?") +
+        " · " + esc(r.status) + (r.result ? " " + esc(r.result) + " " + esc(r.reason || "") : "") +
+        ' <span class="dim">' + fmtTime(r.created_at) + "</span></div>";
+    }).join("") : '<div class="dim">无</div>');
+    html += "<h4>最近聊天</h4>" + (d.messages.length ? d.messages.map(function (m) {
+      return "<div>[" + esc(m.room_code) + "] " + (m.deleted ? "[已删除] " : "") + esc(m.text) +
+        ' <span class="dim">' + fmtTime(m.created_at) + "</span></div>";
+    }).join("") : '<div class="dim">无</div>');
+    html += "<h4>最近通知</h4>" + (d.notifications.length ? d.notifications.map(function (n) {
+      return "<div>" + esc(n.title) + (n.body ? "：" + esc(n.body) : "") +
+        ' <span class="dim">' + fmtTime(n.created_at) + (n.is_read ? " · 已读" : " · 未读") + "</span></div>";
+    }).join("") : '<div class="dim">无</div>');
+    $("detailBody").innerHTML = html;
+  });
+});
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(function () {});
+}
+</script>
+</body>
+</html>
