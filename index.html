@@ -275,7 +275,9 @@
         <input type="text" id="annTitle" placeholder="公告标题" style="flex:1;min-width:160px" />
         <input type="text" id="annBody" placeholder="公告内容（可选）" style="flex:2;min-width:200px" />
         <button class="primary" id="annSend">发布公告</button>
+        <button id="annListBtn">查看历届公告</button>
       </div>
+      <div id="annList" style="margin-bottom:16px"></div>
       <div style="font-weight:600;font-size:13px;margin-bottom:8px">数据清理</div>
       <div class="actions" style="margin-bottom:16px">
         <button data-cleanup="sessions">清理过期会话</button>
@@ -793,12 +795,33 @@ document.querySelectorAll("[data-nav]").forEach(function (b) {
   b.addEventListener("click", function () { showSection(b.getAttribute("data-nav")); });
 });
 showSection("overview");
+function loadAnnouncements() {
+  api("/api/announcements").then(function (d) {
+    var kinds = { version: "版本更新", maintenance: "维护通知", activity: "活动通知" };
+    $("annList").innerHTML = (d.announcements || []).map(function (a) {
+      return '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #e2e8f0">' +
+        '<span style="flex:1"><strong>[' + (kinds[a.kind] || a.kind) + "] " + esc(a.title) + "</strong> " +
+        '<span class="dim">' + fmtTime(a.createdAt) + "</span>" +
+        (a.body ? '<div class="dim">' + esc(a.body) + "</div>" : "") + "</span>" +
+        '<button class="danger" data-ann-del="' + a.id + '">删除</button></div>';
+    }).join("") || '<div class="dim">暂无公告</div>';
+    document.querySelectorAll("[data-ann-del]").forEach(function (btn) {
+      btn.onclick = function () {
+        if (!confirm("删除这条公告？")) return;
+        api("/api/admin/announcements", "POST",
+          { action: "delete", id: Number(btn.getAttribute("data-ann-del")) })
+          .then(loadAnnouncements);
+      };
+    });
+  });
+}
+$("annListBtn").addEventListener("click", loadAnnouncements);
 $("annSend").addEventListener("click", function () {
   var title = $("annTitle").value.trim();
   if (!title) { alert("先填公告标题"); return; }
   api("/api/admin/announcements", "POST",
     { kind: $("annKind").value, title: title, body: $("annBody").value.trim() })
-    .then(function (d) { alert(d.ok ? "公告已发布" : (d.error || "失败")); });
+    .then(function (d) { alert(d.ok ? "公告已发布" : (d.error || "失败")); loadAnnouncements(); });
 });
 $("bcSend").addEventListener("click", function () {
   var title = $("bcTitle").value.trim();
