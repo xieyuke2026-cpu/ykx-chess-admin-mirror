@@ -288,12 +288,22 @@
         <div class="row">
           <button class="primary" id="aiCfgSave">保存绑定</button>
           <button class="danger" id="aiCfgClear">解除绑定</button>
-          <span class="dim">Key 只存服务器数据库，页面永不回显明文；AI 只给建议，扣分仍由你确认。</span>
+          <span class="dim">Key 只存服务器数据库，页面永不回显明文；AI 只给建议，扣分/处置仍由你确认。</span>
+        </div>
+        <div class="row">
+          <label style="font-size:13px"><input type="checkbox" id="aiAutoScan" checked /> 扫描后自动 AI 评审新标记</label>
+          <label style="font-size:13px"><input type="checkbox" id="aiAutoReport" checked /> 新举报自动 AI 预审</label>
         </div>
       </div>
       <h3 style="font-size:14px">待审标记</h3>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+        <label style="font-size:13px"><input type="checkbox" id="flagCheckAll" /> 全选待审</label>
+        <button id="flagBatchConfirm">批量确认扣分</button>
+        <button id="flagBatchIgnore">批量忽略</button>
+        <span class="dim" id="flagBatchResult"></span>
+      </div>
       <div class="scroll"><table>
-        <thead><tr><th>时间</th><th>用户</th><th>类型</th><th>详情</th><th>拟扣分</th><th>状态</th><th>操作</th></tr></thead>
+        <thead><tr><th></th><th>时间</th><th>用户</th><th>类型</th><th>详情</th><th>拟扣分</th><th>状态</th><th>操作</th></tr></thead>
         <tbody id="flagsBody"></tbody>
       </table></div>
       <h3 style="font-size:14px;margin-top:18px">信誉分最低用户</h3>
@@ -353,7 +363,8 @@
       <div style="font-weight:600;font-size:13px;margin-bottom:8px">数据导出</div>
       <div class="actions">
         <button id="exportUsers">导出用户 CSV</button>
-        <button id="exportRooms">导出房间 CSV</button>
+        <button id="exportRooms">导出对局 CSV</button>
+        <button id="exportCredit">导出信誉日志 CSV</button>
       </div>
       <p class="dim" style="margin-top:14px">快捷链接：
         <a href="https://ykx-chess.pages.dev/" target="_blank" rel="noopener">主站</a> ·
@@ -992,19 +1003,30 @@ function downloadCsv(name, rows) {
   a.download = name;
   a.click();
 }
+function exportCsv(type, filename, header, toRow) {
+  api("/api/admin/export?type=" + type).then(function (d) {
+    if (!d.ok) { alert(d.error || "导出失败"); return; }
+    downloadCsv(filename, [header].concat((d.rows || []).map(toRow)));
+  }).catch(function () { alert("连不上服务器"); });
+}
 $("exportUsers").addEventListener("click", function () {
-  var rows = [["id","username","nickname","role","member","elo","online_games","banned","online","created_at"]];
-  (window._users || []).forEach(function (u) {
-    rows.push([u.id,u.username,u.nickname,u.role,u.member?1:0,u.elo,u.online_games||0,u.banned?1:0,u.online?1:0,new Date(u.created_at).toISOString()]);
-  });
-  downloadCsv("ykx-chess-users.csv", rows);
+  exportCsv("users", "ykx-chess-users.csv",
+    ["id","uid","username","nickname","role","member","member_until","elo","online_games","banned","credit","invited_by","created_at"],
+    function (u) { return [u.id,u.uid||"",u.username,u.nickname,u.role,u.member?1:0,
+      u.member_until?new Date(u.member_until).toISOString():"",u.elo,u.online_games||0,u.banned?1:0,
+      u.credit==null?100:u.credit,u.invited_by||"",new Date(u.created_at).toISOString()]; });
 });
 $("exportRooms").addEventListener("click", function () {
-  var rows = [["code","status","white","black","result","reason","public","created_at"]];
-  (window._rooms || []).forEach(function (r) {
-    rows.push([r.code,r.status,r.white_name||"",r.black_name||"",r.result||"",r.reason||"",r.is_public,new Date(r.createdAt).toISOString()]);
-  });
-  downloadCsv("ykx-chess-rooms.csv", rows);
+  exportCsv("games", "ykx-chess-games.csv",
+    ["code","status","white_id","white","black_id","black","result","reason","plies","moves","time_minutes","public","created_at","updated_at"],
+    function (r) { return [r.code,r.status,r.white_id||"",r.white_name||"",r.black_id||"",r.black_name||"",
+      r.result||"",r.reason||"",r.plies||0,r.moves||"",r.time_minutes||0,r.is_public,
+      new Date(r.created_at).toISOString(),new Date(r.updated_at).toISOString()]; });
+});
+$("exportCredit").addEventListener("click", function () {
+  exportCsv("credit", "ykx-chess-credit-log.csv",
+    ["id","user_id","username","delta","reason","created_at"],
+    function (r) { return [r.id,r.user_id,r.username||"",r.delta,r.reason,new Date(r.created_at).toISOString()]; });
 });
 function renderChart(stats) {
   var box = $("chartBox");
@@ -1030,7 +1052,7 @@ function renderChart(stats) {
 }
 function renderCreditAdmin(data) {
   var body = $("flagsBody");
-  if (!data || !data.ok) { body.innerHTML = '<tr><td colspan="7" class="dim">加载失败</td></tr>'; return; }
+  if (!data || !data.ok) { body.innerHTML = '<tr><td colspan="8" class="dim">加载失败</td></tr>'; return; }
   var pending = (data.flags || []).filter(function (f) { return f.status === "pending"; }).length;
   $("navFlagCnt").textContent = pending || "";
   var kinds = { abnormal_game: "异常对局", abnormal_account: "异常账号" };
@@ -1043,7 +1065,9 @@ function renderCreditAdmin(data) {
         "<br>" + esc(f.ai_review.reason || "") +
         (f.ai_review_at ? ' <span class="dim">' + fmtTime(f.ai_review_at) + "</span>" : "") + "</div>"
       : "";
-    return "<tr><td>" + fmtTime(f.created_at) + "</td><td>" + esc(f.nickname) + " @" + esc(f.username) +
+    return "<tr><td>" + (f.status === "pending"
+        ? '<input type="checkbox" class="flag-check" value="' + f.id + '">' : "") +
+      "</td><td>" + fmtTime(f.created_at) + "</td><td>" + esc(f.nickname) + " @" + esc(f.username) +
       " #" + f.user_id + "</td><td>" + (kinds[f.kind] || esc(f.kind)) + "</td><td>" + esc(f.detail) + ai +
       "</td><td>-" + f.deduct + "</td><td>" + (statuses[f.status] || esc(f.status)) + "</td><td>" +
       '<div class="actions">' +
@@ -1053,7 +1077,7 @@ function renderCreditAdmin(data) {
         ? '<button data-flag-confirm="' + f.id + '">确认扣分</button>' +
           '<button data-flag-ignore="' + f.id + '">忽略</button>'
         : "") + "</div></td></tr>";
-  }).join("") || '<tr><td colspan="7" class="dim">暂无标记，点「运行异常检测」扫描</td></tr>';
+  }).join("") || '<tr><td colspan="8" class="dim">暂无标记，点「运行异常检测」扫描</td></tr>';
   body.querySelectorAll("[data-flag-ai]").forEach(function (b) {
     b.onclick = function () {
       b.disabled = true;
@@ -1093,7 +1117,7 @@ $("scanBtn").addEventListener("click", function () {
   api("/api/admin/scan", "POST", {}).then(function (d) {
     $("scanBtn").disabled = false;
     $("scanResult").textContent = d.ok
-      ? "检测完成：新增标记 " + d.created + " 条，待审共 " + d.pending + " 条"
+      ? "检测完成：新增标记 " + d.created + " 条，AI 已评审 " + (d.aiReviewed || 0) + " 条，待审共 " + d.pending + " 条"
       : (d.error || "检测失败");
     refresh();
   }).catch(function () {
@@ -1101,15 +1125,41 @@ $("scanBtn").addEventListener("click", function () {
     $("scanResult").textContent = "连不上服务器";
   });
 });
+$("flagCheckAll").addEventListener("change", function () {
+  document.querySelectorAll(".flag-check").forEach(function (c) { c.checked = $("flagCheckAll").checked; });
+});
+[["flagBatchConfirm", "confirm", "批量确认扣分"], ["flagBatchIgnore", "ignore", "批量忽略"]].forEach(function (pair) {
+  $(pair[0]).addEventListener("click", function () {
+    var ids = Array.from(document.querySelectorAll(".flag-check:checked")).map(function (c) { return Number(c.value); });
+    if (!ids.length) { alert("先勾选待审标记"); return; }
+    if (!confirm(pair[2] + " " + ids.length + " 条标记？")) return;
+    api("/api/admin/flags", "POST", { ids: ids, action: pair[1] }).then(function (d) {
+      $("flagBatchResult").textContent = d.ok
+        ? "已处理 " + d.processed + " 条" + (d.skipped ? "，跳过 " + d.skipped + " 条" : "")
+        : (d.error || "失败");
+      $("flagCheckAll").checked = false;
+      refresh();
+    });
+  });
+});
 function renderReports(data) {
   var body = $("reportsBody");
   if (!data || !data.ok) { body.innerHTML = '<tr><td colspan="6" class="dim">加载失败</td></tr>'; return; }
   var open = (data.reports || []).filter(function (r) { return r.status === "open"; }).length;
   $("navReportCnt").textContent = open || "";
+  var actionLabels = { close: "驳回", warn: "警告", mute: "禁言24h", ban: "重大封禁" };
   body.innerHTML = (data.reports || []).map(function (r) {
+    var ai = r.ai_review
+      ? '<div class="ai-review">🤖 AI 预审：' + (r.ai_review.abnormal ? "<strong>举报成立</strong>" : "举报不成立") +
+        " · 置信度 " + r.ai_review.confidence + "% · 建议" + (actionLabels[r.ai_review.suggestedAction] || r.ai_review.suggestedAction) +
+        "<br>" + esc(r.ai_review.reason || "") +
+        (r.ai_review_at ? ' <span class="dim">' + fmtTime(r.ai_review_at) + "</span>" : "") + "</div>"
+      : "";
     return "<tr><td>" + fmtTime(r.created_at) + "</td><td>" + esc(r.reporter_name) + "</td><td>" +
-      esc(r.target_name) + " #" + r.target_id + "</td><td>" + esc(r.reason) + "</td><td>" +
+      esc(r.target_name) + " #" + r.target_id + "</td><td>" + esc(r.reason) +
+      (r.context ? '<div class="dim">' + esc(r.context) + "</div>" : "") + ai + "</td><td>" +
       (r.status === "open" ? '<span class="badge banned">待处理</span>' : "已处理") + "</td><td>" +
+      '<button data-report-ai="' + r.id + '">AI 预审</button>' +
       (r.status === "open"
         ? '<button data-report-close="' + r.id + '">已处理</button>' +
           '<button data-report-warn="' + r.id + '">警告(-5)</button>' +
@@ -1117,6 +1167,19 @@ function renderReports(data) {
           '<button class="danger" data-report-ban="' + r.id + '" data-name="' + esc(r.target_name) + '">重大封禁</button>'
         : "") + "</td></tr>";
   }).join("") || '<tr><td colspan="6" class="dim">暂无举报</td></tr>';
+  body.querySelectorAll("[data-report-ai]").forEach(function (b) {
+    b.onclick = function () {
+      b.disabled = true;
+      b.textContent = "预审中…";
+      api("/api/admin/ai-review", "POST", { report_id: Number(b.getAttribute("data-report-ai")) })
+        .then(function (d) {
+          if (!d.ok) { alert(d.error || "AI 预审失败"); b.disabled = false; b.textContent = "AI 预审"; return; }
+          refresh();
+        }).catch(function () {
+          alert("连不上服务器"); b.disabled = false; b.textContent = "AI 预审";
+        });
+    };
+  });
   [["warn", "data-report-warn"], ["mute", "data-report-mute"],
    ["ban", "data-report-ban"], ["close", "data-report-close"]].forEach(function (pair) {
     body.querySelectorAll("[" + pair[1] + "]").forEach(function (b) {
@@ -1211,7 +1274,12 @@ document.addEventListener("click", function (e) {
   $("detailModal").hidden = false;
   api("/api/admin/users/" + btn.getAttribute("data-detail") + "/detail").then(function (d) {
     if (!d.ok) { $("detailBody").textContent = d.error || "加载失败"; return; }
-    var html = "<h4>信誉分：" + (d.credit == null ? "—" : d.credit) + " / 100</h4>" +
+    var html = "<h4>全景时间线</h4>" + ((d.timeline || []).length ? d.timeline.map(function (t) {
+      return "<div><span class=\"badge\">" + esc(t.kind) + "</span> " + esc(t.text) +
+        ' <span class="dim">' + fmtTime(t.at) + "</span>" +
+        (t.roomCode ? ' <button data-view-game="' + esc(t.roomCode) + '">查看对局</button>' : "") + "</div>";
+    }).join("") : '<div class="dim">无</div>');
+    html += "<h4>信誉分：" + (d.credit == null ? "—" : d.credit) + " / 100</h4>" +
       ((d.creditLog || []).length ? d.creditLog.map(function (l) {
         return "<div>" + (l.delta > 0 ? "+" : "") + l.delta + " · " + esc(l.reason) +
           ' <span class="dim">' + fmtTime(l.created_at) + "</span></div>";
@@ -1250,9 +1318,12 @@ function renderAiConfig(data) {
     : "尚未绑定：填入 DeepSeek API Key 后点「保存绑定」，标记列表里就能用 AI 评审。";
   if (document.activeElement !== $("aiBase")) $("aiBase").value = c.baseUrl || "";
   if (document.activeElement !== $("aiModel")) $("aiModel").value = c.model || "";
+  $("aiAutoScan").checked = c.autoScanReview !== false;
+  $("aiAutoReport").checked = c.autoReportReview !== false;
 }
 $("aiCfgSave").addEventListener("click", function () {
-  var payload = { baseUrl: $("aiBase").value.trim(), model: $("aiModel").value.trim() };
+  var payload = { baseUrl: $("aiBase").value.trim(), model: $("aiModel").value.trim(),
+    autoScanReview: $("aiAutoScan").checked, autoReportReview: $("aiAutoReport").checked };
   var key = $("aiKey").value.trim();
   if (key) payload.apiKey = key;
   $("aiCfgSave").disabled = true;
