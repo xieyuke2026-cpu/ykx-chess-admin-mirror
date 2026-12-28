@@ -140,6 +140,7 @@
       <button class="nav-item" data-nav="maintenance">🛠<span class="nav-label">维护模式</span></button>
       <button class="nav-item" data-nav="activities">🎁<span class="nav-label">活动管理</span><span class="cnt" id="navSuggCnt"></span></button>
       <button class="nav-item" data-nav="reports">🚩<span class="nav-label">举报处理</span><span class="cnt" id="navReportCnt"></span></button>
+      <button class="nav-item" data-nav="credit">🛡<span class="nav-label">信誉与异常</span><span class="cnt" id="navFlagCnt"></span></button>
       <button class="nav-item" data-nav="logs">📋<span class="nav-label">操作日志</span></button>
       <button class="nav-item" data-nav="system">⚙<span class="nav-label">系统工具</span></button>
     </nav>
@@ -219,7 +220,7 @@
         </div>
       </div>
       <div class="scroll"><table>
-        <thead><tr><th>ID</th><th>UID</th><th>用户名</th><th>昵称</th><th>角色</th><th>会员</th><th>ELO</th><th>状态</th><th>今日建房</th><th>注册时间</th><th>云端数据</th><th>会话</th><th>操作</th></tr></thead>
+        <thead><tr><th>ID</th><th>UID</th><th>用户名</th><th>昵称</th><th>角色</th><th>会员</th><th>ELO</th><th>信誉</th><th>状态</th><th>今日建房</th><th>注册时间</th><th>云端数据</th><th>会话</th><th>操作</th></tr></thead>
         <tbody id="usersBody"></tbody>
       </table></div>
     </div>
@@ -248,6 +249,27 @@
       <div class="scroll"><table>
         <thead><tr><th>时间</th><th>举报人</th><th>被举报</th><th>原因</th><th>状态</th><th>操作</th></tr></thead>
         <tbody id="reportsBody"></tbody>
+      </table></div>
+    </div>
+
+    <div class="panel" data-section="credit">
+      <h2>信誉与异常</h2>
+      <p class="dim" style="font-size:13px">信誉分默认 100：违规留言每次 -2（每日最多 -10），举报警告 -5 / 禁言 -10 / 封禁清零；
+      低于 80 警告，低于 60 / 40 / 20 自动封禁 1 / 7 / 30 天，清零或重大违规永久封禁；无违规每天恢复 1 分。
+      异常对局与异常账号由检测标记待审，确认后才扣分。</p>
+      <div style="display:flex;gap:8px;align-items:center;margin:10px 0">
+        <button class="primary" id="scanBtn">运行异常检测</button>
+        <span class="dim" id="scanResult"></span>
+      </div>
+      <h3 style="font-size:14px">待审标记</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>时间</th><th>用户</th><th>类型</th><th>详情</th><th>拟扣分</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody id="flagsBody"></tbody>
+      </table></div>
+      <h3 style="font-size:14px;margin-top:18px">信誉分最低用户</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>ID</th><th>UID</th><th>用户名</th><th>昵称</th><th>信誉分</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody id="lowCreditBody"></tbody>
       </table></div>
     </div>
 
@@ -387,7 +409,7 @@ function renderUsers() {
     return true;
   });
   $("usersBody").innerHTML = list.map(userRow).join("") ||
-    '<tr><td colspan="12" class="dim">没有符合条件的用户</td></tr>';
+    '<tr><td colspan="14" class="dim">没有符合条件的用户</td></tr>';
   bindActions();
 }
 function renderRooms() {
@@ -425,6 +447,9 @@ function userRow(u) {
           : u.member_application === "pending" ? '<span class="badge pending">申请中</span>'
           : '<span class="dim">—</span>') + "</td>" +
         "<td>" + (dev ? 676767 : (u.elo || 1200)) + '<span class="dim"> / ' + (u.online_games || 0) + "局</span></td>" +
+        "<td>" + (dev ? '<span class="dim">豁免</span>' :
+          '<strong style="color:' + ((u.credit == null ? 100 : u.credit) < 60 ? "#c0392b" : (u.credit == null ? 100 : u.credit) < 80 ? "#b97d10" : "#1e8449") + '">' +
+          (u.credit == null ? 100 : u.credit) + "</strong>") + "</td>" +
         "<td>" + status + (u.chat_muted ? ' <span class="badge banned">禁言' + (u.chat_muted_until ? "至" + fmtTime(u.chat_muted_until) : "") + '</span>' : "") + "</td><td>" + roomsToday + "</td>" +
         "<td>" + fmtTime(u.created_at) + "</td>" +
         "<td>" + (u.data_version == null ? "无" : "v" + u.data_version + " · " + (u.data_bytes || 0) + " B") + "</td>" +
@@ -441,10 +466,14 @@ function userRow(u) {
           ? '<button data-unmute="' + u.id + '">解除禁言</button>'
           : '<button data-mute="' + u.id + '">禁言</button>') +
         '<button data-notify="' + u.id + '" data-name="' + esc(u.username) + '">发通知</button>' +
+        (dev ? "" :
+          '<button data-credit="' + u.id + '" data-name="' + esc(u.username) + '">调信誉</button>' +
+          '<button data-warn="' + u.id + '" data-name="' + esc(u.username) + '">警告</button>') +
         '<button data-role="' + u.id + '" data-next="' + (dev ? "user" : "developer") + '">' + (dev ? "取消开发者" : "设为开发者") + "</button>" +
         (u.banned
           ? '<button data-unban="' + u.id + '">解封</button>'
-          : '<button class="danger" data-ban="' + u.id + '" data-name="' + esc(u.username) + '">封禁</button>') +
+          : '<button class="danger" data-ban="' + u.id + '" data-name="' + esc(u.username) + '">封禁</button>' +
+            '<button class="danger" data-major-ban="' + u.id + '" data-name="' + esc(u.username) + '">重大封禁</button>') +
         '<button data-reset="' + u.id + '">重置密码</button>' +
         '<button data-force-logout="' + u.id + '">强制下线</button>' +
         (locked ? '<button data-unlock="' + u.id + '">解除锁定</button>' : "") +
@@ -462,7 +491,8 @@ function refresh() {
     api("/api/admin/logs"),
     api("/api/admin/reports"),
     api("/api/admin/activities"),
-    api("/api/admin/suggestions")
+    api("/api/admin/suggestions"),
+    api("/api/admin/flags")
   ]).then(function (results) {
     var overview = results[0], users = results[1], rooms = results[2], messages = results[3];
     var maint = results[4];
@@ -471,6 +501,7 @@ function refresh() {
     renderReports(results[7]);
     renderActivitiesAdmin(results[8]);
     renderSuggestions(results[9]);
+    renderCreditAdmin(results[10]);
     if (maint && maint.ok) {
       $("maintenanceState").textContent = maint.maintenance ? "🔴 维护中" : "🟢 正常运行";
       $("maintenanceState").style.color = maint.maintenance ? "#c0392b" : "#1e8449";
@@ -564,6 +595,38 @@ function bindActions() {
       if (hours === null) return;
       api("/api/admin/users/" + btn.getAttribute("data-ban") + "/ban", "POST",
         { banned: true, reason: reason, durationHours: Number(hours) || 0 }).then(refresh);
+    };
+  });
+  document.querySelectorAll("[data-credit]").forEach(function (btn) {
+    btn.onclick = function () {
+      var d = prompt("调整 " + btn.getAttribute("data-name") + " 的信誉分（正数加分，负数扣分，-100 到 100）。跨档会自动警告/封禁。", "-5");
+      if (d === null || !Number(d)) return;
+      var reason = prompt("原因（可留空）") || "";
+      api("/api/admin/users/" + btn.getAttribute("data-credit") + "/credit", "POST",
+        { delta: Number(d), reason: reason }).then(function (r) {
+          alert(r.ok ? "已调整，当前信誉分 " + r.credit : (r.error || "失败"));
+          refresh();
+        });
+    };
+  });
+  document.querySelectorAll("[data-warn]").forEach(function (btn) {
+    btn.onclick = function () {
+      var reason = prompt("警告 " + btn.getAttribute("data-name") + "（信誉 -5 并发通知），填写原因", "违反社区规则");
+      if (reason === null) return;
+      api("/api/admin/users/" + btn.getAttribute("data-warn") + "/warn", "POST",
+        { reason: reason }).then(function (r) {
+          alert(r.ok ? "警告已发送，当前信誉分 " + r.credit : (r.error || "失败"));
+          refresh();
+        });
+    };
+  });
+  document.querySelectorAll("[data-major-ban]").forEach(function (btn) {
+    btn.onclick = function () {
+      var reason = prompt("重大违规封禁 " + btn.getAttribute("data-name") + "：信誉清零 + 永久封禁。填写原因", "重大违规");
+      if (reason === null) return;
+      if (!confirm("确定重大违规封禁？信誉清零、永久封禁，解封后信誉恢复为 40。")) return;
+      api("/api/admin/users/" + btn.getAttribute("data-major-ban") + "/ban", "POST",
+        { banned: true, major: true, reason: reason }).then(refresh);
     };
   });
   document.querySelectorAll("[data-unban]").forEach(function (btn) {
@@ -908,6 +971,56 @@ function renderChart(stats) {
   svg += "</svg>";
   box.innerHTML = svg;
 }
+function renderCreditAdmin(data) {
+  var body = $("flagsBody");
+  if (!data || !data.ok) { body.innerHTML = '<tr><td colspan="7" class="dim">加载失败</td></tr>'; return; }
+  var pending = (data.flags || []).filter(function (f) { return f.status === "pending"; }).length;
+  $("navFlagCnt").textContent = pending || "";
+  var kinds = { abnormal_game: "异常对局", abnormal_account: "异常账号" };
+  var statuses = { pending: "待审", confirmed: "已确认扣分", ignored: "已忽略" };
+  body.innerHTML = (data.flags || []).map(function (f) {
+    return "<tr><td>" + fmtTime(f.created_at) + "</td><td>" + esc(f.nickname) + " @" + esc(f.username) +
+      " #" + f.user_id + "</td><td>" + (kinds[f.kind] || esc(f.kind)) + "</td><td>" + esc(f.detail) +
+      "</td><td>-" + f.deduct + "</td><td>" + (statuses[f.status] || esc(f.status)) + "</td><td>" +
+      (f.status === "pending"
+        ? '<button data-flag-confirm="' + f.id + '">确认扣分</button>' +
+          '<button data-flag-ignore="' + f.id + '">忽略</button>'
+        : "") + "</td></tr>";
+  }).join("") || '<tr><td colspan="7" class="dim">暂无标记，点「运行异常检测」扫描</td></tr>';
+  [["confirm", "data-flag-confirm"], ["ignore", "data-flag-ignore"]].forEach(function (pair) {
+    body.querySelectorAll("[" + pair[1] + "]").forEach(function (b) {
+      b.onclick = function () {
+        api("/api/admin/flags", "POST", { id: Number(b.getAttribute(pair[1])), action: pair[0] })
+          .then(function (d) { if (!d.ok) alert(d.error || "失败"); refresh(); });
+      };
+    });
+  });
+  $("lowCreditBody").innerHTML = (data.lowCredit || []).map(function (u) {
+    return "<tr><td>" + u.id + "</td><td>" + esc(u.uid || "-") + "</td><td>" + esc(u.username) +
+      "</td><td>" + esc(u.nickname) + "</td><td><strong>" + (u.credit == null ? 100 : u.credit) +
+      "</strong></td><td>" + (u.banned ? '<span class="badge banned">已封禁</span>' : "正常") + "</td><td>" +
+      (u.role === "developer" ? '<span class="dim">开发者豁免</span>' :
+        '<button data-credit="' + u.id + '" data-name="' + esc(u.username) + '">调信誉</button>' +
+        '<button data-warn="' + u.id + '" data-name="' + esc(u.username) + '">警告</button>' +
+        '<button data-detail="' + u.id + '" data-name="' + esc(u.username) + '">详情</button>') +
+      "</td></tr>";
+  }).join("") || '<tr><td colspan="7" class="dim">暂无用户</td></tr>';
+  bindActions();
+}
+$("scanBtn").addEventListener("click", function () {
+  $("scanBtn").disabled = true;
+  $("scanResult").textContent = "检测中…";
+  api("/api/admin/scan", "POST", {}).then(function (d) {
+    $("scanBtn").disabled = false;
+    $("scanResult").textContent = d.ok
+      ? "检测完成：新增标记 " + d.created + " 条，待审共 " + d.pending + " 条"
+      : (d.error || "检测失败");
+    refresh();
+  }).catch(function () {
+    $("scanBtn").disabled = false;
+    $("scanResult").textContent = "连不上服务器";
+  });
+});
 function renderReports(data) {
   var body = $("reportsBody");
   if (!data || !data.ok) { body.innerHTML = '<tr><td colspan="6" class="dim">加载失败</td></tr>'; return; }
@@ -919,35 +1032,21 @@ function renderReports(data) {
       (r.status === "open" ? '<span class="badge banned">待处理</span>' : "已处理") + "</td><td>" +
       (r.status === "open"
         ? '<button data-report-close="' + r.id + '">已处理</button>' +
-          '<button data-report-warn="' + r.target_id + '">警告</button>' +
-          '<button data-report-mute="' + r.target_id + '">禁言24h</button>' +
-          '<button class="danger" data-report-ban="' + r.target_id + '" data-name="' + esc(r.target_name) + '">封禁</button>'
+          '<button data-report-warn="' + r.id + '">警告(-5)</button>' +
+          '<button data-report-mute="' + r.id + '">禁言24h(-10)</button>' +
+          '<button class="danger" data-report-ban="' + r.id + '" data-name="' + esc(r.target_name) + '">重大封禁</button>'
         : "") + "</td></tr>";
   }).join("") || '<tr><td colspan="6" class="dim">暂无举报</td></tr>';
-  body.querySelectorAll("[data-report-warn]").forEach(function (b) {
-    b.onclick = function () {
-      api("/api/admin/notify", "POST", { userIds: [Number(b.getAttribute("data-report-warn"))],
-        title: "警告", body: "你的行为已被举报，请遵守社区规则，再犯将禁言或封禁。" })
-        .then(function (d) { alert(d.ok ? "警告已发送" : (d.error || "失败")); });
-    };
-  });
-  body.querySelectorAll("[data-report-mute]").forEach(function (b) {
-    b.onclick = function () {
-      api("/api/admin/users/" + b.getAttribute("data-report-mute") + "/mute", "POST",
-        { muted: true, hours: 24 }).then(refresh);
-    };
-  });
-  body.querySelectorAll("[data-report-ban]").forEach(function (b) {
-    b.onclick = function () {
-      if (!confirm("封禁 " + b.getAttribute("data-name") + "？")) return;
-      api("/api/admin/users/" + b.getAttribute("data-report-ban") + "/ban", "POST",
-        { banned: true, reason: "举报处理" }).then(refresh);
-    };
-  });
-  body.querySelectorAll("[data-report-close]").forEach(function (b) {
-    b.onclick = function () {
-      api("/api/admin/reports", "POST", { id: Number(b.getAttribute("data-report-close")), status: "closed" }).then(refresh);
-    };
+  [["warn", "data-report-warn"], ["mute", "data-report-mute"],
+   ["ban", "data-report-ban"], ["close", "data-report-close"]].forEach(function (pair) {
+    body.querySelectorAll("[" + pair[1] + "]").forEach(function (b) {
+      b.onclick = function () {
+        if (pair[0] === "ban" && !confirm("重大违规封禁 " + b.getAttribute("data-name") + "？信誉清零 + 永久封禁。")) return;
+        api("/api/admin/reports", "POST",
+          { id: Number(b.getAttribute(pair[1])), action: pair[0] })
+          .then(function (d) { if (!d.ok) alert(d.error || "失败"); refresh(); });
+      };
+    });
   });
 }
 
@@ -1032,7 +1131,16 @@ document.addEventListener("click", function (e) {
   $("detailModal").hidden = false;
   api("/api/admin/users/" + btn.getAttribute("data-detail") + "/detail").then(function (d) {
     if (!d.ok) { $("detailBody").textContent = d.error || "加载失败"; return; }
-    var html = "<h4>最近对局</h4>" + (d.rooms.length ? d.rooms.map(function (r) {
+    var html = "<h4>信誉分：" + (d.credit == null ? "—" : d.credit) + " / 100</h4>" +
+      ((d.creditLog || []).length ? d.creditLog.map(function (l) {
+        return "<div>" + (l.delta > 0 ? "+" : "") + l.delta + " · " + esc(l.reason) +
+          ' <span class="dim">' + fmtTime(l.created_at) + "</span></div>";
+      }).join("") : '<div class="dim">无信誉记录</div>');
+    html += "<h4>异常标记</h4>" + ((d.flags || []).length ? d.flags.map(function (f) {
+      return "<div>[" + esc(f.status) + "] " + esc(f.detail) + "（拟扣 " + f.deduct + "）" +
+        ' <span class="dim">' + fmtTime(f.created_at) + "</span></div>";
+    }).join("") : '<div class="dim">无</div>');
+    html += "<h4>最近对局</h4>" + (d.rooms.length ? d.rooms.map(function (r) {
       return "<div>" + esc(r.code) + " · " + esc(r.white_name || "?") + " vs " + esc(r.black_name || "?") +
         " · " + esc(r.status) + (r.result ? " " + esc(r.result) + " " + esc(r.reason || "") : "") +
         ' <span class="dim">' + fmtTime(r.created_at) + "</span></div>";
