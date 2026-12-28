@@ -102,6 +102,22 @@
     .nav-item { justify-content:center; padding:10px 4px; }
   }
   [hidden] { display:none !important; }
+  .ai-box { border:1px solid var(--line); border-radius:12px; padding:14px; margin:14px 0; background:#f8fafd; }
+  .ai-box h3 { margin:0 0 8px; font-size:14px; }
+  .ai-box .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+  .ai-box input { flex:1; min-width:160px; }
+  .ai-review { margin-top:6px; padding:8px 10px; border-radius:8px; background:#f3f0ff; border:1px solid #ddd2fb; font-size:12.5px; }
+  .board-wrap { display:flex; gap:16px; flex-wrap:wrap; }
+  .board { display:grid; grid-template-columns:repeat(8,1fr); width:min(400px,86vw); aspect-ratio:1;
+    border:2px solid #8a6d4f; border-radius:6px; overflow:hidden; flex:0 0 auto; }
+  .sq { display:flex; align-items:center; justify-content:center; font-size:clamp(22px,6vw,38px); line-height:1; position:relative; }
+  .sq.light { background:#f0d9b5; } .sq.dark { background:#b58863; }
+  .sq.last { box-shadow:inset 0 0 0 3px rgba(47,111,237,.75); }
+  .sq .wp { color:#fff; text-shadow:0 0 2px #000,0 1px 2px rgba(0,0,0,.7); }
+  .sq .bp { color:#1a1a1a; text-shadow:0 0 2px rgba(255,255,255,.35); }
+  .move-list { flex:1; min-width:180px; max-height:400px; overflow-y:auto; font-size:13px; }
+  .move-list button { padding:3px 8px; min-height:26px; margin:2px; font-variant-numeric:tabular-nums; }
+  .move-list button.cur { background:var(--blue); color:#fff; border-color:var(--blue); font-weight:700; }
 </style>
 </head>
 <body>
@@ -261,6 +277,20 @@
         <button class="primary" id="scanBtn">运行异常检测</button>
         <span class="dim" id="scanResult"></span>
       </div>
+      <div class="ai-box">
+        <h3>🤖 AI 评审（DeepSeek）</h3>
+        <div class="dim" id="aiCfgState">读取中…</div>
+        <div class="row">
+          <input type="password" id="aiKey" placeholder="DeepSeek API Key（sk-…，留空不改）" autocomplete="off" />
+          <input type="text" id="aiBase" placeholder="Base URL（默认 https://api.deepseek.com）" />
+          <input type="text" id="aiModel" placeholder="模型（默认 deepseek-chat）" style="max-width:220px" />
+        </div>
+        <div class="row">
+          <button class="primary" id="aiCfgSave">保存绑定</button>
+          <button class="danger" id="aiCfgClear">解除绑定</button>
+          <span class="dim">Key 只存服务器数据库，页面永不回显明文；AI 只给建议，扣分仍由你确认。</span>
+        </div>
+      </div>
       <h3 style="font-size:14px">待审标记</h3>
       <div class="scroll"><table>
         <thead><tr><th>时间</th><th>用户</th><th>类型</th><th>详情</th><th>拟扣分</th><th>状态</th><th>操作</th></tr></thead>
@@ -341,6 +371,30 @@
       <button id="detailClose">关闭</button>
     </div>
     <div id="detailBody" style="font-size:13px;margin-top:12px">加载中…</div>
+  </div>
+</div>
+<div id="gameModal" hidden style="position:fixed;inset:0;background:rgba(10,16,28,.55);z-index:110;display:flex;align-items:center;justify-content:center;padding:14px">
+  <div style="background:#fff;border-radius:14px;max-width:860px;width:100%;max-height:92vh;overflow-y:auto;padding:20px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <h3 id="gameTitle" style="margin:0;font-size:15px">对局回放</h3>
+      <button id="gameClose">关闭</button>
+    </div>
+    <div id="gameMeta" style="font-size:13px;margin:10px 0">加载中…</div>
+    <div class="board-wrap">
+      <div>
+        <div class="board" id="gameBoard"></div>
+        <div class="actions" style="margin-top:10px">
+          <button id="gmStart">⏮ 开局</button>
+          <button id="gmPrev">◀ 上一步</button>
+          <button id="gmPlay">▶ 自动播放</button>
+          <button id="gmNext">下一步 ▶</button>
+          <button id="gmEnd">终局 ⏭</button>
+          <span class="dim" id="gmPly"></span>
+        </div>
+      </div>
+      <div class="move-list" id="gameMoves"></div>
+    </div>
+    <div id="gameChat" style="font-size:13px;margin-top:14px"></div>
   </div>
 </div>
 </main>
@@ -425,7 +479,8 @@ function renderRooms() {
         "<td>" + r.moves.length + "</td>" +
         "<td>" + esc(r.result ? r.result + " " + (r.reason || "") : "—") + "</td>" +
         "<td>" + fmtTime(r.updatedAt) + "</td>" +
-        '<td><button class="danger" data-del-room="' + r.id + '" data-code="' + esc(r.code) + '">删除</button></td></tr>';
+        '<td><button data-view-game="' + esc(r.code) + '">查看对局</button>' +
+        '<button class="danger" data-del-room="' + r.id + '" data-code="' + esc(r.code) + '">删除</button></td></tr>';
     }).join("") || '<tr><td colspan="8" class="dim">没有符合条件的房间</td></tr>';
   bindActions();
 }
@@ -492,7 +547,8 @@ function refresh() {
     api("/api/admin/reports"),
     api("/api/admin/activities"),
     api("/api/admin/suggestions"),
-    api("/api/admin/flags")
+    api("/api/admin/flags"),
+    api("/api/admin/ai-config")
   ]).then(function (results) {
     var overview = results[0], users = results[1], rooms = results[2], messages = results[3];
     var maint = results[4];
@@ -502,6 +558,7 @@ function refresh() {
     renderActivitiesAdmin(results[8]);
     renderSuggestions(results[9]);
     renderCreditAdmin(results[10]);
+    renderAiConfig(results[11]);
     if (maint && maint.ok) {
       $("maintenanceState").textContent = maint.maintenance ? "🔴 维护中" : "🟢 正常运行";
       $("maintenanceState").style.color = maint.maintenance ? "#c0392b" : "#1e8449";
@@ -979,14 +1036,37 @@ function renderCreditAdmin(data) {
   var kinds = { abnormal_game: "异常对局", abnormal_account: "异常账号" };
   var statuses = { pending: "待审", confirmed: "已确认扣分", ignored: "已忽略" };
   body.innerHTML = (data.flags || []).map(function (f) {
+    var ai = f.ai_review
+      ? '<div class="ai-review">🤖 AI 评审：' + (f.ai_review.abnormal ? "<strong>疑似异常</strong>" : "未见异常") +
+        " · 置信度 " + f.ai_review.confidence + "% · 建议" +
+        (f.ai_review.suggestedDeduct === "major" ? "重大封禁" : "扣 " + f.ai_review.suggestedDeduct + " 分") +
+        "<br>" + esc(f.ai_review.reason || "") +
+        (f.ai_review_at ? ' <span class="dim">' + fmtTime(f.ai_review_at) + "</span>" : "") + "</div>"
+      : "";
     return "<tr><td>" + fmtTime(f.created_at) + "</td><td>" + esc(f.nickname) + " @" + esc(f.username) +
-      " #" + f.user_id + "</td><td>" + (kinds[f.kind] || esc(f.kind)) + "</td><td>" + esc(f.detail) +
+      " #" + f.user_id + "</td><td>" + (kinds[f.kind] || esc(f.kind)) + "</td><td>" + esc(f.detail) + ai +
       "</td><td>-" + f.deduct + "</td><td>" + (statuses[f.status] || esc(f.status)) + "</td><td>" +
+      '<div class="actions">' +
+      (f.room_code ? '<button data-view-game="' + esc(f.room_code) + '">查看对局</button>' : "") +
+      '<button data-flag-ai="' + f.id + '">AI 评审</button>' +
       (f.status === "pending"
         ? '<button data-flag-confirm="' + f.id + '">确认扣分</button>' +
           '<button data-flag-ignore="' + f.id + '">忽略</button>'
-        : "") + "</td></tr>";
+        : "") + "</div></td></tr>";
   }).join("") || '<tr><td colspan="7" class="dim">暂无标记，点「运行异常检测」扫描</td></tr>';
+  body.querySelectorAll("[data-flag-ai]").forEach(function (b) {
+    b.onclick = function () {
+      b.disabled = true;
+      b.textContent = "评审中…";
+      api("/api/admin/ai-review", "POST", { flag_id: Number(b.getAttribute("data-flag-ai")) })
+        .then(function (d) {
+          if (!d.ok) { alert(d.error || "AI 评审失败"); b.disabled = false; b.textContent = "AI 评审"; return; }
+          refresh();
+        }).catch(function () {
+          alert("连不上服务器"); b.disabled = false; b.textContent = "AI 评审";
+        });
+    };
+  });
   [["confirm", "data-flag-confirm"], ["ignore", "data-flag-ignore"]].forEach(function (pair) {
     body.querySelectorAll("[" + pair[1] + "]").forEach(function (b) {
       b.onclick = function () {
@@ -1137,13 +1217,15 @@ document.addEventListener("click", function (e) {
           ' <span class="dim">' + fmtTime(l.created_at) + "</span></div>";
       }).join("") : '<div class="dim">无信誉记录</div>');
     html += "<h4>异常标记</h4>" + ((d.flags || []).length ? d.flags.map(function (f) {
+      var code = f.room_code || ((String(f.detail || "").match(/房间\s*([A-Z0-9]{6})/) || [])[1] || "");
       return "<div>[" + esc(f.status) + "] " + esc(f.detail) + "（拟扣 " + f.deduct + "）" +
-        ' <span class="dim">' + fmtTime(f.created_at) + "</span></div>";
+        ' <span class="dim">' + fmtTime(f.created_at) + "</span>" +
+        (code ? ' <button data-view-game="' + esc(code) + '">查看对局</button>' : "") + "</div>";
     }).join("") : '<div class="dim">无</div>');
     html += "<h4>最近对局</h4>" + (d.rooms.length ? d.rooms.map(function (r) {
       return "<div>" + esc(r.code) + " · " + esc(r.white_name || "?") + " vs " + esc(r.black_name || "?") +
         " · " + esc(r.status) + (r.result ? " " + esc(r.result) + " " + esc(r.reason || "") : "") +
-        ' <span class="dim">' + fmtTime(r.created_at) + "</span></div>";
+        ' <span class="dim">' + fmtTime(r.created_at) + '</span> <button data-view-game="' + esc(r.code) + '">查看对局</button></div>';
     }).join("") : '<div class="dim">无</div>');
     html += "<h4>最近聊天</h4>" + (d.messages.length ? d.messages.map(function (m) {
       return "<div>[" + esc(m.room_code) + "] " + (m.deleted ? "[已删除] " : "") + esc(m.text) +
@@ -1156,6 +1238,194 @@ document.addEventListener("click", function (e) {
     $("detailBody").innerHTML = html;
   });
 });
+
+/* ---- AI 评审绑定 ---- */
+function renderAiConfig(data) {
+  var box = $("aiCfgState");
+  if (!box) return;
+  if (!data || !data.ok) { box.textContent = "AI 评审配置读取失败"; return; }
+  var c = data.config;
+  box.innerHTML = c.bound
+    ? "已绑定 Key（" + esc(c.keyMasked) + "）· " + esc(c.baseUrl) + " · 模型 " + esc(c.model)
+    : "尚未绑定：填入 DeepSeek API Key 后点「保存绑定」，标记列表里就能用 AI 评审。";
+  if (document.activeElement !== $("aiBase")) $("aiBase").value = c.baseUrl || "";
+  if (document.activeElement !== $("aiModel")) $("aiModel").value = c.model || "";
+}
+$("aiCfgSave").addEventListener("click", function () {
+  var payload = { baseUrl: $("aiBase").value.trim(), model: $("aiModel").value.trim() };
+  var key = $("aiKey").value.trim();
+  if (key) payload.apiKey = key;
+  $("aiCfgSave").disabled = true;
+  api("/api/admin/ai-config", "POST", payload).then(function (d) {
+    $("aiCfgSave").disabled = false;
+    if (!d.ok) { alert(d.error || "保存失败"); return; }
+    $("aiKey").value = "";
+    renderAiConfig(d);
+    alert(d.config.bound ? "已绑定，AI 评审可用" : "已保存（还没填 Key）");
+  }).catch(function () { $("aiCfgSave").disabled = false; alert("连不上服务器"); });
+});
+$("aiCfgClear").addEventListener("click", function () {
+  if (!confirm("解除 DeepSeek Key 绑定？AI 评审将不可用。")) return;
+  api("/api/admin/ai-config", "POST", { clear: true }).then(function (d) {
+    if (!d.ok) { alert(d.error || "失败"); return; }
+    $("aiKey").value = "";
+    renderAiConfig(d);
+  });
+});
+
+/* ---- 完整对局回放 ---- */
+var GLYPH = { K: "♔", Q: "♕", R: "♖", B: "♗", N: "♘", P: "♙",
+              k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
+function initialBoard() {
+  return [
+    "rnbqkbnr".split(""), "pppppppp".split(""),
+    ["", "", "", "", "", "", "", ""], ["", "", "", "", "", "", "", ""],
+    ["", "", "", "", "", "", "", ""], ["", "", "", "", "", "", "", ""],
+    "PPPPPPPP".split(""), "RNBQKBNR".split("")
+  ];
+}
+function sqToRC(sq) { return [8 - Number(sq[1]), sq.charCodeAt(0) - 97]; }
+function applyUci(board, uci) {
+  var b = board.map(function (row) { return row.slice(); });
+  var from = sqToRC(uci.slice(0, 2)), to = sqToRC(uci.slice(2, 4));
+  var piece = b[from[0]][from[1]];
+  if (!piece) return b;
+  var isPawn = piece.toUpperCase() === "P";
+  // 吃过路兵：兵斜走到空格
+  if (isPawn && from[1] !== to[1] && !b[to[0]][to[1]]) b[from[0]][to[1]] = "";
+  b[to[0]][to[1]] = piece;
+  b[from[0]][from[1]] = "";
+  if (uci[4]) b[to[0]][to[1]] = piece === piece.toUpperCase()
+    ? uci[4].toUpperCase() : uci[4].toLowerCase();
+  // 王车易位：王横移两格时同步移动车
+  if (piece.toUpperCase() === "K" && Math.abs(to[1] - from[1]) === 2) {
+    var rookFrom = to[1] > from[1] ? 7 : 0;
+    var rookTo = to[1] > from[1] ? 5 : 3;
+    b[from[0]][rookTo] = b[from[0]][rookFrom];
+    b[from[0]][rookFrom] = "";
+  }
+  return b;
+}
+function basicSan(board, uci) {
+  var from = sqToRC(uci.slice(0, 2)), to = sqToRC(uci.slice(2, 4));
+  var piece = board[from[0]][from[1]];
+  if (!piece) return uci;
+  var type = piece.toUpperCase();
+  if (type === "K" && Math.abs(to[1] - from[1]) === 2) return to[1] > from[1] ? "O-O" : "O-O-O";
+  var capture = Boolean(board[to[0]][to[1]]) ||
+    (type === "P" && from[1] !== to[1]);
+  var dest = uci.slice(2, 4);
+  if (type === "P") {
+    return (capture ? uci[0] + "x" : "") + dest + (uci[4] ? "=" + uci[4].toUpperCase() : "");
+  }
+  return type + (capture ? "x" : "") + dest;
+}
+var gameState = { boards: [], sans: [], moves: [], ply: 0, timer: null };
+function renderGameBoard() {
+  var board = gameState.boards[gameState.ply];
+  var last = gameState.ply > 0 ? gameState.moves[gameState.ply - 1] : null;
+  var lastFrom = last ? sqToRC(last.slice(0, 2)) : null;
+  var lastTo = last ? sqToRC(last.slice(2, 4)) : null;
+  var html = "";
+  for (var r = 0; r < 8; r++) {
+    for (var c = 0; c < 8; c++) {
+      var piece = board[r][c];
+      var isLast = (lastFrom && lastFrom[0] === r && lastFrom[1] === c) ||
+                   (lastTo && lastTo[0] === r && lastTo[1] === c);
+      html += '<div class="sq ' + ((r + c) % 2 === 0 ? "light" : "dark") + (isLast ? " last" : "") + '">' +
+        (piece ? '<span class="' + (piece === piece.toUpperCase() ? "wp" : "bp") + '">' + GLYPH[piece] + "</span>" : "") +
+        "</div>";
+    }
+  }
+  $("gameBoard").innerHTML = html;
+  $("gmPly").textContent = "第 " + gameState.ply + " / " + gameState.moves.length + " 步" +
+    (gameState.ply > 0 ? " · " + gameState.sans[gameState.ply - 1] + " (" + gameState.moves[gameState.ply - 1] + ")" : " · 开局");
+  $("gameMoves").querySelectorAll("[data-ply]").forEach(function (b) {
+    b.classList.toggle("cur", Number(b.getAttribute("data-ply")) === gameState.ply);
+  });
+}
+function setGamePly(ply) {
+  gameState.ply = Math.max(0, Math.min(gameState.moves.length, ply));
+  renderGameBoard();
+}
+function stopGamePlay() {
+  if (gameState.timer) { clearInterval(gameState.timer); gameState.timer = null; }
+  $("gmPlay").textContent = "▶ 自动播放";
+}
+$("gmStart").addEventListener("click", function () { stopGamePlay(); setGamePly(0); });
+$("gmPrev").addEventListener("click", function () { stopGamePlay(); setGamePly(gameState.ply - 1); });
+$("gmNext").addEventListener("click", function () { stopGamePlay(); setGamePly(gameState.ply + 1); });
+$("gmEnd").addEventListener("click", function () { stopGamePlay(); setGamePly(gameState.moves.length); });
+$("gmPlay").addEventListener("click", function () {
+  if (gameState.timer) { stopGamePlay(); return; }
+  if (gameState.ply >= gameState.moves.length) setGamePly(0);
+  $("gmPlay").textContent = "⏸ 暂停";
+  gameState.timer = setInterval(function () {
+    if (gameState.ply >= gameState.moves.length) { stopGamePlay(); return; }
+    setGamePly(gameState.ply + 1);
+  }, 900);
+});
+$("gameClose").addEventListener("click", function () {
+  stopGamePlay();
+  $("gameModal").hidden = true;
+});
+function playerLabel(p) {
+  if (!p) return "—";
+  return esc(p.nickname || p.username || "?") + " @" + esc(p.username || "?") +
+    (p.elo ? " · ELO " + p.elo : "") +
+    (p.credit != null ? " · 信誉 " + p.credit : "");
+}
+function openGame(code) {
+  stopGamePlay();
+  $("gameTitle").textContent = "对局回放 · " + code;
+  $("gameMeta").textContent = "加载中…";
+  $("gameBoard").innerHTML = "";
+  $("gameMoves").innerHTML = "";
+  $("gameChat").innerHTML = "";
+  $("gameModal").hidden = false;
+  api("/api/admin/rooms/" + encodeURIComponent(code) + "/game").then(function (d) {
+    if (!d.ok) { $("gameMeta").textContent = d.error || "加载失败"; return; }
+    var g = d.game;
+    gameState.moves = g.moves || [];
+    gameState.boards = [initialBoard()];
+    gameState.sans = [];
+    gameState.moves.forEach(function (uci) {
+      var prev = gameState.boards[gameState.boards.length - 1];
+      gameState.sans.push(basicSan(prev, uci));
+      gameState.boards.push(applyUci(prev, uci));
+    });
+    $("gameMeta").innerHTML =
+      "⚪ 白方 " + playerLabel(g.white) + "<br>⚫ 黑方 " + playerLabel(g.black) + "<br>" +
+      "状态 " + esc(g.status) + (g.result ? " · 结果 <strong>" + esc(g.result) + "</strong>" : "") +
+      (g.reason ? " · " + esc(g.reason) : "") +
+      " · 共 " + gameState.moves.length + " 步 · " + fmtTime(g.createdAt) +
+      (g.timeMinutes ? " · 时限 " + g.timeMinutes + " 分钟" : " · 不限时");
+    var mh = '<button data-ply="0">开局</button>';
+    for (var i = 0; i < gameState.moves.length; i += 2) {
+      mh += '<div><span class="dim">' + (i / 2 + 1) + '.</span> ' +
+        '<button data-ply="' + (i + 1) + '">' + esc(gameState.sans[i]) + "</button>" +
+        (gameState.moves[i + 1]
+          ? '<button data-ply="' + (i + 2) + '">' + esc(gameState.sans[i + 1]) + "</button>" : "") +
+        "</div>";
+    }
+    $("gameMoves").innerHTML = mh || '<div class="dim">无走法</div>';
+    $("gameMoves").querySelectorAll("[data-ply]").forEach(function (b) {
+      b.onclick = function () { stopGamePlay(); setGamePly(Number(b.getAttribute("data-ply"))); };
+    });
+    $("gameChat").innerHTML = "<h4 style='margin:0 0 6px'>房间聊天</h4>" +
+      ((g.chat || []).length ? g.chat.map(function (m) {
+        return "<div>" + esc(m.nickname) + "：" + (m.deleted ? "[已删除] " : "") + esc(m.text) +
+          ' <span class="dim">' + fmtTime(m.created_at) + "</span></div>";
+      }).join("") : '<div class="dim">无聊天记录</div>');
+    setGamePly(gameState.moves.length);
+  }).catch(function () { $("gameMeta").textContent = "连不上服务器"; });
+}
+document.addEventListener("click", function (e) {
+  var btn = e.target.closest ? e.target.closest("[data-view-game]") : null;
+  if (!btn) return;
+  openGame(btn.getAttribute("data-view-game"));
+});
+
 </script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
