@@ -210,7 +210,7 @@
     <div class="panel" data-section="users">
       <h2>用户</h2>
       <div class="toolbar">
-        <input type="search" id="userSearch" placeholder="搜索用户名 / 昵称" />
+        <input type="search" id="userSearch" placeholder="搜索 ID / UID / 用户名 / 昵称" />
         <button class="chip active" data-user-filter="all">全部</button>
         <button class="chip" data-user-filter="pending">会员申请</button>
         <button class="chip" data-user-filter="member">会员</button>
@@ -472,7 +472,13 @@ function renderUsers() {
     if (userFilter === "member" && !u.member) return false;
     if (userFilter === "developer" && u.role !== "developer") return false;
     if (userFilter === "banned" && !u.banned) return false;
-    if (q && (u.username + " " + u.nickname).toLowerCase().indexOf(q) < 0) return false;
+    if (q) {
+      var numeric = /^\d+$/.test(q);
+      var hit = numeric
+        ? (String(u.id) === q || String(u.uid || "") === q)
+        : (u.username + " " + u.nickname).toLowerCase().indexOf(q) >= 0;
+      if (!hit) return false;
+    }
     return true;
   });
   $("usersBody").innerHTML = list.map(userRow).join("") ||
