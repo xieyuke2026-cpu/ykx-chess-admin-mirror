@@ -1,5 +1,5 @@
 // cache-first for static assets (instant open), network for API
-const CACHE = "ykx-admin-v14";
+const CACHE = "ykx-admin-v15";
 const CORE = [".", "index.html", "icon-192.png", "manifest.webmanifest",
   "icon-512.png"];
 self.addEventListener("install", (e) => {

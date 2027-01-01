@@ -7,19 +7,49 @@
 <meta name="apple-mobile-web-app-title" content="哨兵 Sentinel">
 <meta name="theme-color" content="#0d1117">
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<script>
+  try {
+    if (localStorage.getItem("ykx-admin.allowZoom") === "1")
+      document.querySelector('meta[name="viewport"]').content =
+        "width=device-width, initial-scale=1, viewport-fit=cover";
+    if (localStorage.getItem("ykx-admin.theme") === "light")
+      document.documentElement.setAttribute("data-theme", "light");
+  } catch (e) {}
+</script>
 <meta name="robots" content="noindex, nofollow" />
 <title>哨兵 Sentinel · ykx-chess 管理后台</title>
 <style>
   :root { --bg:#0d1117; --panel:#161b22; --elev:#1c2128; --line:#30363d;
     --text:#e6edf3; --dim:#8b949e; --blue:#388bfd; --red:#f85149;
     --green:#2ea043; --green-bright:#3fb950; --amber:#d29922; --purple:#8957e5;
-    --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 16px rgba(0,0,0,.35); }
+    --header-bg:#010409; --sidebar-bg:#010409; --input-bg:#0d1117;
+    --row-line:#21262d; --hover:#1c2128; --hover2:#262c36; --editor-bg:#12261a;
+    --link:#79c0ff; --nav-text:#c9d1d9; --nav-hover:#161b22; --cnt-bg:#21262d;
+    --badge-blue:#79c0ff; --badge-dev:#d2a8ff; --badge-banned:#ff7b72;
+    --badge-member:#e3b341; --danger-text:#ff7b72; --alert-text:#e3b341;
+    --chart-grid:#21262d; --chart-text:#e6edf3; --chart-dim:#8b949e;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 16px rgba(0,0,0,.35); color-scheme:dark; }
+  html[data-theme="light"] { --bg:#f6f8fa; --panel:#ffffff; --elev:#f0f3f6;
+    --line:#d0d7de; --text:#1f2328; --dim:#59636e; --blue:#0969da; --red:#cf222e;
+    --green:#1a7f37; --green-bright:#1a7f37; --amber:#9a6700; --purple:#8250df;
+    --header-bg:#ffffff; --sidebar-bg:#ffffff; --input-bg:#ffffff;
+    --row-line:#d8dee4; --hover:#f0f3f6; --hover2:#e6ebef; --editor-bg:#dafbe1;
+    --link:#0969da; --nav-text:#1f2328; --nav-hover:#f0f3f6; --cnt-bg:#eaeef2;
+    --badge-blue:#0969da; --badge-dev:#8250df; --badge-banned:#cf222e;
+    --badge-member:#9a6700; --danger-text:#cf222e; --alert-text:#9a6700;
+    --chart-grid:#d8dee4; --chart-text:#1f2328; --chart-dim:#59636e;
+    --shadow:0 1px 2px rgba(31,35,40,.08),0 6px 16px rgba(31,35,40,.08);
+    color-scheme:light; }
+  .report-list button { width:100%; text-align:left; margin-bottom:8px; }
+  .report-body h3 { font-size:14px; margin:16px 0 6px; }
+  .report-body ul { margin:6px 0; padding-left:20px; font-size:13.5px; line-height:1.7; }
+  .report-body p { font-size:13.5px; line-height:1.7; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
     background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; }
   header { display:flex; align-items:center; justify-content:space-between; gap:12px;
-    padding:10px 22px; background:#010409; color:var(--text); position:sticky; top:0; z-index:50;
+    padding:10px 22px; background:var(--header-bg); color:var(--text); position:sticky; top:0; z-index:50;
     border-bottom:1px solid var(--line); }
   header h1 { font-size:16px; margin:0; letter-spacing:.2px; display:flex; align-items:center; gap:10px; }
   header h1 .tag { background:var(--green); color:#fff; font-size:10px; font-weight:800;
@@ -31,7 +61,7 @@
   .brand-name .en { color:var(--green-bright); font-weight:800; letter-spacing:.4px; }
   header .sub { color:var(--dim); font-size:12px; margin-top:2px; }
   header button { background:var(--elev); border-color:var(--line); color:var(--text); }
-  header button:hover { background:#262c36; }
+  header button:hover { background:var(--hover2); }
   main { max-width:1400px; margin:0 auto; padding:0 0 48px; }
   .content { padding:20px 16px 0; }
   .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px;
@@ -60,30 +90,30 @@
   .score-bar { height:6px; border-radius:3px; background:var(--elev); overflow:hidden; min-width:56px; }
   .score-bar i { display:block; height:100%; border-radius:3px; }
   table { width:100%; border-collapse:collapse; font-size:12.5px; }
-  th, td { text-align:left; padding:9px 7px; border-bottom:1px solid #21262d; vertical-align:middle; }
+  th, td { text-align:left; padding:9px 7px; border-bottom:1px solid var(--row-line); vertical-align:middle; }
   th { color:var(--dim); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.5px;
     border-bottom:1px solid var(--line); }
-  tbody tr:hover { background:#1c2128; }
+  tbody tr:hover { background:var(--hover); }
   .badge { display:inline-block; padding:1px 8px; border-radius:999px; font-size:11px; font-weight:700;
-    background:rgba(56,139,253,.16); color:#79c0ff; }
-  .badge.dev { background:rgba(137,87,229,.2); color:#d2a8ff; }
+    background:rgba(56,139,253,.16); color:var(--badge-blue); }
+  .badge.dev { background:rgba(137,87,229,.2); color:var(--badge-dev); }
   .badge.live { background:rgba(46,160,67,.18); color:var(--green-bright); }
-  .badge.banned { background:rgba(248,81,73,.16); color:#ff7b72; }
-  .badge.member { background:rgba(210,153,34,.18); color:#e3b341; }
-  .badge.pending { background:rgba(56,139,253,.16); color:#79c0ff; }
+  .badge.banned { background:rgba(248,81,73,.16); color:var(--badge-banned); }
+  .badge.member { background:rgba(210,153,34,.18); color:var(--badge-member); }
+  .badge.pending { background:rgba(56,139,253,.16); color:var(--badge-blue); }
   .badge.locked { background:rgba(210,153,34,.18); color:var(--amber); }
   .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#484f58; margin-right:6px; vertical-align:1px; }
   .dot.on { background:var(--green-bright); box-shadow:0 0 0 3px rgba(63,185,80,.2); }
   button { font:inherit; font-size:12.5px; padding:7px 12px; border-radius:8px; border:1px solid var(--line);
     background:var(--elev); color:var(--text); cursor:pointer; min-height:34px; transition:background .12s,border-color .12s; }
-  button:hover { background:#262c36; border-color:#484f58; }
+  button:hover { background:var(--hover2); border-color:var(--dim); }
   button.primary { background:var(--green); border-color:var(--green); color:#fff; font-weight:700; }
   button.primary:hover { background:#238636; }
-  button.danger { color:#ff7b72; }
+  button.danger { color:var(--danger-text); }
   button.danger:hover { background:rgba(248,81,73,.14); border-color:rgba(248,81,73,.5); }
   button:disabled { opacity:.5; cursor:default; }
   input, select { font:inherit; font-size:14px; padding:9px 11px; border:1px solid var(--line);
-    border-radius:8px; background:#0d1117; color:var(--text); color-scheme:dark; }
+    border-radius:8px; background:var(--input-bg); color:var(--text); }
   input:focus, select:focus { outline:2px solid rgba(63,185,80,.45); border-color:var(--green); }
   .login { max-width:380px; margin:9vh auto 0; padding:26px; }
   .login input { width:100%; font-size:16px; }
@@ -92,7 +122,7 @@
   .dim { color:var(--dim); font-size:12px; }
   .actions { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
   .scroll { overflow-x:auto; }
-  .editor { border:1px solid var(--green); border-radius:12px; padding:14px; margin-bottom:12px; background:#12261a; }
+  .editor { border:1px solid var(--green); border-radius:12px; padding:14px; margin-bottom:12px; background:var(--editor-bg); }
   .editor h3 { margin:0 0 10px; font-size:14px; }
   .editor label { display:flex; align-items:center; gap:8px; font-size:13px; margin-bottom:8px; }
   .editor input[type="checkbox"] { width:18px; height:18px; }
@@ -101,14 +131,14 @@
   .toolbar input[type="search"] { width:220px; padding:8px 10px; }
   .chip { border-radius:999px; padding:5px 12px; font-size:12px; min-height:30px; }
   .chip.active { background:var(--green); border-color:var(--green); color:#fff; font-weight:700; }
-  .alert { background:rgba(210,153,34,.13); border:1px solid rgba(210,153,34,.5); color:#e3b341;
-    border-radius:12px; padding:11px 14px; margin-bottom:16px; font-size:13px; }
+  .alert { background:rgba(210,153,34,.13); border:1px solid rgba(210,153,34,.5);
+    border-radius:12px; padding:11px 14px; margin-bottom:16px; font-size:13px; color:var(--alert-text); }
   td .actions button { padding:4px 8px; font-size:12px; min-height:28px; }
-  a { color:#79c0ff; }
+  a { color:var(--link); }
   @media (max-width:640px) { header { padding:10px 14px; } main { padding:14px 10px 40px; } .panel { padding:14px; } }
   .layout { display:flex; align-items:flex-start; }
   .sidebar { width:196px; flex:0 0 196px; position:sticky; top:57px; height:calc(100vh - 57px);
-    background:#010409; color:#c9d1d9; padding:16px 10px; overflow-y:auto;
+    background:var(--sidebar-bg); color:var(--nav-text); padding:16px 10px; overflow-y:auto;
     border-right:1px solid var(--line); }
   .sidebar .brand { display:flex; align-items:center; gap:10px; padding:4px 10px 14px;
     border-bottom:1px solid var(--line); margin-bottom:10px; }
@@ -116,12 +146,12 @@
   .sidebar .brand .d { color:var(--dim); font-size:11px; }
   .sidebar .nav-title { font-size:10px; letter-spacing:1.2px; color:#6e7681; padding:10px 10px 6px; }
   .nav-item { display:flex; align-items:center; gap:9px; width:100%; text-align:left;
-    background:transparent; border:0; color:#c9d1d9; padding:9px 10px; border-radius:9px;
+    background:transparent; border:0; color:var(--nav-text); padding:9px 10px; border-radius:9px;
     font-size:13px; cursor:pointer; min-height:36px; }
-  .nav-item:hover { background:#161b22; }
-  .nav-item.active { background:rgba(46,160,67,.22); color:#fff; font-weight:700;
+  .nav-item:hover { background:var(--nav-hover); }
+  .nav-item.active { background:rgba(46,160,67,.22); color:var(--text); font-weight:700;
     box-shadow:inset 2px 0 0 var(--green-bright); }
-  .nav-item .cnt { margin-left:auto; background:#21262d; color:#c9d1d9; font-size:11px;
+  .nav-item .cnt { margin-left:auto; background:var(--cnt-bg); color:var(--nav-text); font-size:11px;
     padding:1px 7px; border-radius:999px; font-weight:700; }
   .nav-item.active .cnt { background:rgba(63,185,80,.35); color:#fff; }
   .content { flex:1; min-width:0; }
@@ -164,6 +194,8 @@
   </div>
   <div class="actions">
     <span class="sub" id="updatedAt"></span>
+    <button id="themeBtn">浅色模式</button>
+    <button id="zoomBtn">允许缩放：关</button>
     <button id="autoBtn" hidden>自动刷新：关</button>
     <button id="refreshBtn" hidden>刷新</button>
     <button id="pushBtn" hidden>开启推送</button>
@@ -195,6 +227,8 @@
       <button class="nav-item" data-nav="activities">🎁<span class="nav-label">活动管理</span><span class="cnt" id="navSuggCnt"></span></button>
       <button class="nav-item" data-nav="reports">🚩<span class="nav-label">举报处理</span><span class="cnt" id="navReportCnt"></span></button>
       <button class="nav-item" data-nav="credit">🛡<span class="nav-label">信誉与异常</span><span class="cnt" id="navFlagCnt"></span></button>
+      <button class="nav-item" data-nav="insights">🤖<span class="nav-label">AI 全局分析</span></button>
+      <button class="nav-item" data-nav="algorithm">📐<span class="nav-label">算法分析</span></button>
       <button class="nav-item" data-nav="logs">📋<span class="nav-label">操作日志</span></button>
       <button class="nav-item" data-nav="system">⚙<span class="nav-label">系统工具</span></button>
     </nav>
@@ -425,6 +459,37 @@
         <tbody id="suggBody"></tbody>
       </table></div>
     </div>
+    <div class="panel" data-section="insights">
+      <h2>AI 全局分析</h2>
+      <p class="dim" style="font-size:13px">把近 N 天用户/对局/活动/风险聚合数据喂给已绑定的 DeepSeek，生成中文洞察与建议。只读建议，不自动处置任何账号。</p>
+      <div class="toolbar">
+        <span class="dim">范围</span>
+        <button class="chip" data-ai-days="7">7 天</button>
+        <button class="chip" data-ai-days="14">14 天</button>
+        <button class="chip active" data-ai-days="30">30 天</button>
+        <button class="chip" data-ai-days="90">90 天</button>
+        <button class="primary" id="aiGlobalBtn">生成全局分析报告</button>
+        <span class="dim" id="aiGlobalState">读取中…</span>
+      </div>
+      <div class="report-body" id="aiGlobalReport"><span class="dim">暂无报告，点上方按钮生成第一份。</span></div>
+      <h3 style="font-size:14px;margin-top:20px">历史报告</h3>
+      <div class="report-list" id="aiGlobalHistory"><span class="dim">加载中…</span></div>
+    </div>
+    <div class="panel" data-section="algorithm">
+      <h2>审查算法分析</h2>
+      <p class="dim" style="font-size:13px">各检测规则命中、标记确认率与误报率（已忽略占比）、风险分分布、AI 一致率趋势。样本少时仅供参考。</p>
+      <div class="cards" id="algoCards"></div>
+      <h3 style="font-size:14px;margin-top:18px">规则效果</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>规则</th><th>命中</th><th>待审</th><th>已确认</th><th>已忽略</th><th>确认率</th><th>误报率</th><th>平均扣分</th><th>AI 评审</th><th>AI 一致率</th></tr></thead>
+        <tbody id="algoRulesBody"><tr><td colspan="10" class="dim">加载中…</td></tr></tbody>
+      </table></div>
+      <div class="chart-grid" style="margin-top:16px">
+        <div class="panel"><h2>风险分分布</h2><div class="chart-box" id="algoRiskDist"></div></div>
+        <div class="panel"><h2>AI 一致率趋势（按评审日）</h2><div class="chart-box" id="algoAiTrend"></div>
+          <div class="legend"><span id="algoAiNote"></span></div></div>
+      </div>
+    </div>
     <div class="panel" data-section="logs">
       <h2>操作日志（最近 100 条）</h2>
       <div class="scroll"><table>
@@ -434,6 +499,11 @@
     </div>
     <div class="panel" data-section="system">
       <h2>系统工具</h2>
+      <div style="font-weight:600;font-size:13px;margin-bottom:8px">外观与缩放（本机保存）</div>
+      <div class="actions" style="margin-bottom:16px">
+        <label style="font-size:13px"><input type="checkbox" id="themeLight" /> 浅色模式</label>
+        <label style="font-size:13px"><input type="checkbox" id="allowZoom" /> 允许缩放（默认锁定防误触）</label>
+      </div>
       <div style="font-weight:600;font-size:13px;margin-bottom:8px">全站通知广播</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
         <input type="text" id="bcTitle" placeholder="通知标题" style="flex:1;min-width:160px" />
@@ -672,7 +742,9 @@ function refresh() {
     api("/api/admin/activities"),
     api("/api/admin/suggestions"),
     api("/api/admin/flags"),
-    api("/api/admin/ai-config")
+    api("/api/admin/ai-config"),
+    api("/api/admin/algorithm"),
+    api("/api/admin/ai-global")
   ]).then(function (results) {
     var overview = results[0], users = results[1], rooms = results[2], messages = results[3];
     var maint = results[4];
@@ -684,6 +756,8 @@ function refresh() {
     renderSuggestions(results[10]);
     renderCreditAdmin(results[11]);
     renderAiConfig(results[12]);
+    renderAlgorithm(results[13]);
+    renderAiGlobal(results[14]);
     if (maint && maint.ok) {
       $("maintenanceState").textContent = maint.maintenance ? "🔴 维护中" : "🟢 正常运行";
       $("maintenanceState").style.color = maint.maintenance ? "#f85149" : "#3fb950";
@@ -1191,8 +1265,8 @@ function svgBars(days, series) {
   [0, 0.5, 1].forEach(function (f) {
     var y = padT + (H - padT - padB) * (1 - f);
     svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - 8) + '" y2="' + y +
-      '" stroke="#21262d" stroke-width="1"/>' +
-      '<text x="' + (padL - 5) + '" y="' + (y + 3) + '" font-size="9" fill="#8b949e" text-anchor="end">' +
+      '" stroke="var(--chart-grid)" stroke-width="1"/>' +
+      '<text x="' + (padL - 5) + '" y="' + (y + 3) + '" font-size="9" fill="var(--chart-dim)" text-anchor="end">' +
       Math.round(max * f) + "</text>";
   });
   days.forEach(function (d, i) {
@@ -1207,7 +1281,7 @@ function svgBars(days, series) {
     });
     if (days.length <= 14 || i % Math.ceil(days.length / 10) === 0) {
       svg += '<text x="' + (x + bw / 2) + '" y="' + (H - 8) +
-        '" font-size="9" fill="#8b949e" text-anchor="middle">' + d.date.slice(5) + "</text>";
+        '" font-size="9" fill="var(--chart-dim)" text-anchor="middle">' + d.date.slice(5) + "</text>";
     }
   });
   return svg + "</svg>";
@@ -1221,8 +1295,8 @@ function svgLine(days, key, color, label, barsKey, barsColor, barsLabel) {
   [0, 0.5, 1].forEach(function (f) {
     var y = padT + (H - padT - padB) * (1 - f);
     svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - 8) + '" y2="' + y +
-      '" stroke="#21262d" stroke-width="1"/>' +
-      '<text x="' + (padL - 5) + '" y="' + (y + 3) + '" font-size="9" fill="#8b949e" text-anchor="end">' +
+      '" stroke="var(--chart-grid)" stroke-width="1"/>' +
+      '<text x="' + (padL - 5) + '" y="' + (y + 3) + '" font-size="9" fill="var(--chart-dim)" text-anchor="end">' +
       Math.round(max * f) + "</text>";
   });
   if (barsKey) {
@@ -1251,7 +1325,7 @@ function svgLine(days, key, color, label, barsKey, barsColor, barsLabel) {
       '"><title>' + d.date + " " + label + " " + (d[key] || 0) + "</title></circle>";
     if (days.length <= 14 || i % Math.ceil(days.length / 10) === 0) {
       svg += '<text x="' + x + '" y="' + (H - 8) +
-        '" font-size="9" fill="#8b949e" text-anchor="middle">' + d.date.slice(5) + "</text>";
+        '" font-size="9" fill="var(--chart-dim)" text-anchor="middle">' + d.date.slice(5) + "</text>";
     }
   });
   return svg + "</svg>";
@@ -1269,9 +1343,9 @@ function svgHistogram(buckets) {
       '" height="' + Math.max(h, b.count ? 2 : 0) + '" rx="3" fill="#2ea043">' +
       "<title>" + b.label + "：" + b.count + " 人</title></rect>" +
       '<text x="' + (x + bw / 2) + '" y="' + (H - padB - h - 4) +
-      '" font-size="10" fill="#e6edf3" text-anchor="middle">' + b.count + "</text>" +
+      '" font-size="10" fill="var(--chart-text)" text-anchor="middle">' + b.count + "</text>" +
       '<text x="' + (x + bw / 2) + '" y="' + (H - 10) +
-      '" font-size="9" fill="#8b949e" text-anchor="middle">' + b.label + "</text>";
+      '" font-size="9" fill="var(--chart-dim)" text-anchor="middle">' + b.label + "</text>";
   });
   return svg + "</svg>";
 }
@@ -1279,12 +1353,12 @@ function svgDonut(value, total, centerLabel) {
   var pct = total ? value / total : 0;
   var r = 62, c = 2 * Math.PI * r;
   return '<svg viewBox="0 0 160 160" style="width:150px;height:auto" role="img">' +
-    '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke="#21262d" stroke-width="16"/>' +
+    '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke="var(--chart-grid)" stroke-width="16"/>' +
     '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke="#2ea043" stroke-width="16" ' +
     'stroke-dasharray="' + (c * pct).toFixed(1) + " " + c.toFixed(1) + '" ' +
     'transform="rotate(-90 80 80)" stroke-linecap="round"/>' +
-    '<text x="80" y="76" font-size="24" font-weight="800" fill="#e6edf3" text-anchor="middle">' +
-    value + '</text><text x="80" y="96" font-size="11" fill="#8b949e" text-anchor="middle">' +
+    '<text x="80" y="76" font-size="24" font-weight="800" fill="var(--chart-text)" text-anchor="middle">' +
+    value + '</text><text x="80" y="96" font-size="11" fill="var(--chart-dim)" text-anchor="middle">' +
     centerLabel + "</text></svg>";
 }
 function renderAnalytics(data) {
@@ -1401,6 +1475,134 @@ function renderRisk(data) {
       ? " · 不一致时 " + fb.flags.avgConfidenceDisagree + "%" : "") +
     "<br>样本来自已有 AI 评审记录与维护者最终处理；样本少时仅供参考。</div>";
 }
+
+/* ---- 外观：浅色模式 + 防缩放（本机保存） ---- */
+function applyTheme(light) {
+  if (light) document.documentElement.setAttribute("data-theme", "light");
+  else document.documentElement.removeAttribute("data-theme");
+  try { localStorage.setItem("ykx-admin.theme", light ? "light" : "dark"); } catch (e) {}
+  $("themeBtn").textContent = light ? "深色模式" : "浅色模式";
+  $("themeLight").checked = light;
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = light ? "#ffffff" : "#0d1117";
+}
+function applyZoom(allow) {
+  try { localStorage.setItem("ykx-admin.allowZoom", allow ? "1" : "0"); } catch (e) {}
+  document.querySelector('meta[name="viewport"]').content = allow
+    ? "width=device-width, initial-scale=1, viewport-fit=cover"
+    : "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover";
+  $("zoomBtn").textContent = "允许缩放：" + (allow ? "开" : "关");
+  $("allowZoom").checked = allow;
+}
+$("themeBtn").addEventListener("click", function () {
+  applyTheme(document.documentElement.getAttribute("data-theme") !== "light");
+});
+$("themeLight").addEventListener("change", function () { applyTheme(this.checked); });
+$("zoomBtn").addEventListener("click", function () {
+  applyZoom(localStorage.getItem("ykx-admin.allowZoom") !== "1");
+});
+$("allowZoom").addEventListener("change", function () { applyZoom(this.checked); });
+applyTheme(localStorage.getItem("ykx-admin.theme") === "light");
+applyZoom(localStorage.getItem("ykx-admin.allowZoom") === "1");
+
+/* ---- AI 全局分析 ---- */
+var aiGlobalDays = 30;
+document.querySelectorAll("[data-ai-days]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    aiGlobalDays = Number(b.getAttribute("data-ai-days")) || 30;
+    document.querySelectorAll("[data-ai-days]").forEach(function (x) {
+      x.classList.toggle("active", x === b);
+    });
+  });
+});
+function reportHtml(r) {
+  function list(title, items) {
+    if (!items || !items.length) return "";
+    return "<h3>" + title + "</h3><ul>" + items.map(function (x) {
+      return "<li>" + esc(x) + "</li>";
+    }).join("") + "</ul>";
+  }
+  return '<div class="dim">' + fmtTime(r.createdAt) + " · 近 " + r.rangeDays +
+    " 天 · " + esc(r.model || "") + " · 由 " + esc(r.actor || "") + " 生成</div>" +
+    "<p><strong>" + esc(r.summary || "") + "</strong></p>" +
+    list("洞察", r.insights) + list("风险", r.risks) + list("建议", r.suggestions) +
+    '<div class="dim">AI 只读建议，未自动处置任何账号。</div>';
+}
+function renderAiGlobal(data) {
+  if (!data || !data.ok) {
+    $("aiGlobalState").textContent = "接口加载失败（后端可能未更新）";
+    return;
+  }
+  window._aiReports = data.reports || [];
+  $("aiGlobalState").textContent = data.bound
+    ? "已绑定 " + (data.model || "DeepSeek") : "未绑定 API Key（去信誉与异常页绑定）";
+  $("aiGlobalBtn").disabled = !data.bound;
+  if (window._aiReports.length) {
+    $("aiGlobalReport").innerHTML = reportHtml(window._aiReports[0]);
+  }
+  $("aiGlobalHistory").innerHTML = window._aiReports.map(function (r, i) {
+    return '<button data-report="' + i + '">' + fmtTime(r.createdAt) + " · 近 " +
+      r.rangeDays + " 天 · " + esc((r.summary || "").slice(0, 40)) + "</button>";
+  }).join("") || '<span class="dim">暂无历史报告</span>';
+  document.querySelectorAll("[data-report]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var r = window._aiReports[Number(b.getAttribute("data-report"))];
+      if (r) $("aiGlobalReport").innerHTML = reportHtml(r);
+    });
+  });
+}
+$("aiGlobalBtn").addEventListener("click", function () {
+  var btn = this;
+  btn.disabled = true;
+  $("aiGlobalReport").innerHTML = '<span class="dim">AI 分析中…（约十几秒）</span>';
+  api("/api/admin/ai-global", "POST", { days: aiGlobalDays }).then(function (d) {
+    btn.disabled = false;
+    if (!d.ok) {
+      $("aiGlobalReport").innerHTML = '<span class="err">' + esc(d.error || "生成失败") + "</span>";
+      return;
+    }
+    renderAiGlobal({ ok: true, bound: true, model: d.report.model, reports: d.reports });
+  }).catch(function () {
+    btn.disabled = false;
+    $("aiGlobalReport").innerHTML = '<span class="err">连不上服务器</span>';
+  });
+});
+
+/* ---- 算法分析 ---- */
+function pctText(v) { return v == null ? "—" : v + "%"; }
+function renderAlgorithm(data) {
+  if (!data || !data.ok) {
+    $("algoRulesBody").innerHTML =
+      '<tr><td colspan="10" class="dim">算法接口加载失败（后端可能未更新）</td></tr>';
+    return;
+  }
+  var t = data.totals;
+  $("algoCards").innerHTML =
+    kpi("标记总数", t.total, "待审 " + t.pending) +
+    kpi("确认率", pctText(t.confirmRate), "已确认 " + t.confirmed + " / 已处理 " + t.resolved) +
+    kpi("误报率", pctText(t.falsePositiveRate), "已忽略 " + t.ignored + " / 已处理 " + t.resolved) +
+    kpi("AI 已评审", t.aiReviewed, "总体一致率 " + pctText(data.aiFeedback.overall.agreementRate)) +
+    kpi("举报", data.reports.total, "待处理 " + data.reports.open);
+  $("algoRulesBody").innerHTML = (data.rules || []).map(function (r) {
+    return "<tr><td>" + esc(r.label) + '</td><td>' + r.total + "</td><td>" + r.pending +
+      "</td><td>" + r.confirmed + "</td><td>" + r.ignored + "</td><td>" +
+      pctText(r.confirmRate) + "</td><td>" + pctText(r.falsePositiveRate) +
+      "</td><td>" + (r.avgDeduct == null ? "—" : r.avgDeduct) + "</td><td>" +
+      r.aiReviewed + "</td><td>" + pctText(r.aiAgreementRate) + "</td></tr>";
+  }).join("") || '<tr><td colspan="10" class="dim">暂无标记数据</td></tr>';
+  $("algoRiskDist").innerHTML = svgHistogram(data.riskDistribution.map(function (b) {
+    return { label: b.label, count: b.count };
+  }));
+  var trend = data.aiTrend || [];
+  $("algoAiTrend").innerHTML = trend.length
+    ? svgLine(trend.map(function (x) {
+        return { date: x.date, rate: x.agreementRate || 0 };
+      }), "rate", "#8957e5", "一致率%")
+    : '<span class="dim">暂无已处理的 AI 评审样本</span>';
+  $("algoAiNote").textContent = "已处理样本 " + data.aiFeedback.overall.resolved +
+    " · 总体一致率 " + pctText(data.aiFeedback.overall.agreementRate);
+}
+
 document.querySelectorAll("[data-range]").forEach(function (b) {
   b.addEventListener("click", function () {
     analyticsDays = Number(b.getAttribute("data-range")) || 30;
