@@ -657,6 +657,11 @@ $("permSave").onclick = function () {
     refresh();
   });
 };
+/* 危险操作防误触：必须输入指定确认文字才执行 */
+function confirmDanger(word, msg) {
+  var typed = prompt(msg + "\n\n防误触：请输入「" + word + "」确认执行：");
+  return typed !== null && typed.trim() === word;
+}
 function bindActions() {
   document.querySelectorAll("[data-perm]").forEach(function (btn) {
     btn.onclick = function () {
@@ -701,7 +706,7 @@ function bindActions() {
     btn.onclick = function () {
       var reason = prompt("重大违规封禁 " + btn.getAttribute("data-name") + "：信誉清零 + 永久封禁。填写原因", "重大违规");
       if (reason === null) return;
-      if (!confirm("确定重大违规封禁？信誉清零、永久封禁，解封后信誉恢复为 40。")) return;
+      if (!confirmDanger(btn.getAttribute("data-name"), "确定重大违规封禁 " + btn.getAttribute("data-name") + "？信誉清零、永久封禁，解封后信誉恢复为 40。")) return;
       api("/api/admin/users/" + btn.getAttribute("data-major-ban") + "/ban", "POST",
         { banned: true, major: true, reason: reason }).then(refresh);
     };
@@ -766,6 +771,7 @@ function bindActions() {
   });
   document.querySelectorAll("[data-del-msg]").forEach(function (btn) {
     btn.onclick = function () {
+      if (!confirmDanger("删除", "删除这条消息？")) return;
       api("/api/admin/messages/" + btn.getAttribute("data-del-msg"), "DELETE").then(refresh);
     };
   });
@@ -788,13 +794,13 @@ function bindActions() {
   });
   document.querySelectorAll("[data-del-user]").forEach(function (btn) {
     btn.onclick = function () {
-      if (!confirm("删除用户 " + btn.getAttribute("data-name") + "？云端数据和会话会一并删除，不可恢复。")) return;
+      if (!confirmDanger(btn.getAttribute("data-name"), "删除用户 " + btn.getAttribute("data-name") + "？云端数据和会话会一并删除，不可恢复。")) return;
       api("/api/admin/users/" + btn.getAttribute("data-del-user"), "DELETE").then(refresh);
     };
   });
   document.querySelectorAll("[data-del-room]").forEach(function (btn) {
     btn.onclick = function () {
-      if (!confirm("删除房间 " + btn.getAttribute("data-code") + "？")) return;
+      if (!confirmDanger(btn.getAttribute("data-code"), "删除房间 " + btn.getAttribute("data-code") + "？")) return;
       api("/api/admin/rooms/" + btn.getAttribute("data-del-room"), "DELETE").then(refresh);
     };
   });
@@ -887,7 +893,7 @@ if (token) {
   }).catch(function () { showLogin(); });
 }
 $("maintenanceOn").addEventListener("click", function () {
-  if (!confirm("开启维护？普通用户与会员将无法进行任何操作。")) return;
+  if (!confirmDanger("维护", "开启维护？普通用户与会员将无法进行任何操作。")) return;
   api("/api/admin/maintenance", "POST", { on: true, message: $("maintenanceMessage").value.trim(), schedule: window._sched || null })
     .then(function (d) { if (d.ok) refresh(); else alert(d.error || "失败"); });
 });
@@ -968,7 +974,7 @@ function loadAnnouncements() {
     }).join("") || '<div class="dim">暂无公告</div>';
     document.querySelectorAll("[data-ann-del]").forEach(function (btn) {
       btn.onclick = function () {
-        if (!confirm("删除这条公告？")) return;
+        if (!confirmDanger("删除", "删除这条公告？")) return;
         api("/api/admin/announcements", "POST",
           { action: "delete", id: Number(btn.getAttribute("data-ann-del")) })
           .then(loadAnnouncements);
@@ -987,7 +993,7 @@ $("annSend").addEventListener("click", function () {
 $("bcSend").addEventListener("click", function () {
   var title = $("bcTitle").value.trim();
   if (!title) { alert("先填通知标题"); return; }
-  if (!confirm("把这条通知发给所有用户？")) return;
+  if (!confirmDanger("发送", "把这条通知发给所有用户？")) return;
   api("/api/admin/broadcast", "POST", { title: title, body: $("bcBody").value.trim() })
     .then(function (d) { alert(d.ok ? "已发送给 " + d.sent + " 个用户" : (d.error || "失败")); });
 });
@@ -1002,7 +1008,7 @@ $("batchSend").addEventListener("click", function () {
 });
 document.querySelectorAll("[data-cleanup]").forEach(function (b) {
   b.addEventListener("click", function () {
-    if (!confirm("确定清理？此操作不可恢复。")) return;
+    if (!confirmDanger("清理", "确定清理？此操作不可恢复。")) return;
     api("/api/admin/cleanup", "POST", { target: b.getAttribute("data-cleanup") })
       .then(function (d) { alert(d.ok ? "已清理 " + d.deleted + " 条" : (d.error || "失败")); refresh(); });
   });
@@ -1150,7 +1156,7 @@ $("flagCheckAll").addEventListener("change", function () {
   $(pair[0]).addEventListener("click", function () {
     var ids = Array.from(document.querySelectorAll(".flag-check:checked")).map(function (c) { return Number(c.value); });
     if (!ids.length) { alert("先勾选待审标记"); return; }
-    if (!confirm(pair[2] + " " + ids.length + " 条标记？")) return;
+    if (!confirmDanger("确认", pair[2] + " " + ids.length + " 条标记？")) return;
     api("/api/admin/flags", "POST", { ids: ids, action: pair[1] }).then(function (d) {
       $("flagBatchResult").textContent = d.ok
         ? "已处理 " + d.processed + " 条" + (d.skipped ? "，跳过 " + d.skipped + " 条" : "")
@@ -1202,7 +1208,7 @@ function renderReports(data) {
    ["ban", "data-report-ban"], ["close", "data-report-close"]].forEach(function (pair) {
     body.querySelectorAll("[" + pair[1] + "]").forEach(function (b) {
       b.onclick = function () {
-        if (pair[0] === "ban" && !confirm("重大违规封禁 " + b.getAttribute("data-name") + "？信誉清零 + 永久封禁。")) return;
+              if (pair[0] === "ban" && !confirmDanger(b.getAttribute("data-name"), "重大违规封禁 " + b.getAttribute("data-name") + "？信誉清零 + 永久封禁。")) return;
         api("/api/admin/reports", "POST",
           { id: Number(b.getAttribute(pair[1])), action: pair[0] })
           .then(function (d) { if (!d.ok) alert(d.error || "失败"); refresh(); });
@@ -1354,7 +1360,7 @@ $("aiCfgSave").addEventListener("click", function () {
   }).catch(function () { $("aiCfgSave").disabled = false; alert("连不上服务器"); });
 });
 $("aiCfgClear").addEventListener("click", function () {
-  if (!confirm("解除 DeepSeek Key 绑定？AI 评审将不可用。")) return;
+  if (!confirmDanger("解除", "解除 DeepSeek Key 绑定？AI 评审将不可用。")) return;
   api("/api/admin/ai-config", "POST", { clear: true }).then(function (d) {
     if (!d.ok) { alert(d.error || "失败"); return; }
     $("aiKey").value = "";
