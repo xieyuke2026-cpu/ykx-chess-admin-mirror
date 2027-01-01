@@ -4,64 +4,87 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ykx-admin">
+<meta name="apple-mobile-web-app-title" content="哨兵 Sentinel">
+<meta name="theme-color" content="#0d1117">
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="robots" content="noindex, nofollow" />
-<title>ykx-chess 数据管理器</title>
+<title>哨兵 Sentinel · ykx-chess 管理后台</title>
 <style>
-  :root { --bg:#eef1f6; --panel:#fff; --line:#dfe5ee; --text:#17202e; --dim:#68758a;
-    --blue:#2f6fed; --red:#d64545; --green:#1f9d57; --amber:#b97d10;
-    --shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06); }
+  :root { --bg:#0d1117; --panel:#161b22; --elev:#1c2128; --line:#30363d;
+    --text:#e6edf3; --dim:#8b949e; --blue:#388bfd; --red:#f85149;
+    --green:#2ea043; --green-bright:#3fb950; --amber:#d29922; --purple:#8957e5;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 16px rgba(0,0,0,.35); }
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
     background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; }
   header { display:flex; align-items:center; justify-content:space-between; gap:12px;
-    padding:12px 22px; background:#131c2b; color:#fff; position:sticky; top:0; z-index:50;
-    box-shadow:0 2px 10px rgba(10,16,28,.25); }
-  header h1 { font-size:16px; margin:0; letter-spacing:.2px; }
-  header h1 .tag { background:var(--blue); color:#fff; font-size:10px; font-weight:800;
-    padding:2px 7px; border-radius:999px; vertical-align:2px; margin-left:8px; letter-spacing:.6px; }
-  header .sub { color:#93a3bb; font-size:12px; margin-top:2px; }
-  header button { background:#1e2a3f; border-color:#31435f; color:#dbe5f3; }
-  header button:hover { background:#27374f; }
-  main { max-width:1280px; margin:0 auto; padding:0 0 48px; }
+    padding:10px 22px; background:#010409; color:var(--text); position:sticky; top:0; z-index:50;
+    border-bottom:1px solid var(--line); }
+  header h1 { font-size:16px; margin:0; letter-spacing:.2px; display:flex; align-items:center; gap:10px; }
+  header h1 .tag { background:var(--green); color:#fff; font-size:10px; font-weight:800;
+    padding:2px 7px; border-radius:999px; letter-spacing:.6px; }
+  .logo-mark { width:34px; height:34px; flex:0 0 34px; border-radius:9px; display:flex;
+    align-items:center; justify-content:center; font-size:21px; color:#fff;
+    background:linear-gradient(145deg,#2ea043,#1a7f37); box-shadow:0 0 0 1px rgba(63,185,80,.45),0 4px 14px rgba(46,160,67,.35); }
+  .brand-name { line-height:1.15; }
+  .brand-name .en { color:var(--green-bright); font-weight:800; letter-spacing:.4px; }
+  header .sub { color:var(--dim); font-size:12px; margin-top:2px; }
+  header button { background:var(--elev); border-color:var(--line); color:var(--text); }
+  header button:hover { background:#262c36; }
+  main { max-width:1400px; margin:0 auto; padding:0 0 48px; }
   .content { padding:20px 16px 0; }
   .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px;
     padding:18px; margin-bottom:16px; box-shadow:var(--shadow); }
-  .panel h2 { font-size:13px; margin:0 0 14px; letter-spacing:.4px; color:#2a3648;
+  .panel h2 { font-size:13px; margin:0 0 14px; letter-spacing:.4px; color:var(--text);
     display:flex; align-items:center; gap:8px; }
-  .panel h2::before { content:""; width:4px; height:15px; border-radius:2px; background:var(--blue); }
+  .panel h2::before { content:""; width:4px; height:15px; border-radius:2px; background:var(--green); }
+  .panel h3 { color:var(--text); }
   .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; }
-  .card { border:1px solid var(--line); border-radius:12px; padding:14px; background:linear-gradient(180deg,#fff,#f8fafd); }
+  .card { border:1px solid var(--line); border-radius:12px; padding:14px;
+    background:linear-gradient(180deg,var(--elev),var(--panel)); }
   .card .k { color:var(--dim); font-size:12px; }
   .card .v { font-size:22px; font-weight:800; margin-top:3px; font-variant-numeric:tabular-nums; }
+  .card .s { color:var(--dim); font-size:11px; margin-top:2px; }
   .card.warn .v { color:var(--amber); }
+  .card.good .v { color:var(--green-bright); }
+  .card.bad .v { color:var(--red); }
+  .chart-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; }
+  .chart-grid .panel { margin-bottom:0; }
+  .chart-box { min-height:120px; }
+  .legend { color:var(--dim); font-size:12px; margin-top:8px; display:flex; gap:14px; flex-wrap:wrap; }
+  .swatch { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; }
+  .risk-high { color:var(--red); font-weight:800; }
+  .risk-medium { color:var(--amber); font-weight:800; }
+  .risk-low { color:var(--dim); font-weight:700; }
+  .score-bar { height:6px; border-radius:3px; background:var(--elev); overflow:hidden; min-width:56px; }
+  .score-bar i { display:block; height:100%; border-radius:3px; }
   table { width:100%; border-collapse:collapse; font-size:12.5px; }
-  th, td { text-align:left; padding:9px 7px; border-bottom:1px solid #edf1f6; vertical-align:middle; }
+  th, td { text-align:left; padding:9px 7px; border-bottom:1px solid #21262d; vertical-align:middle; }
   th { color:var(--dim); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.5px;
     border-bottom:1px solid var(--line); }
-  tbody tr:hover { background:#f6f9fe; }
-  .badge { display:inline-block; padding:1px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#e8eefc; color:var(--blue); }
-  .badge.dev { background:#f0e8fc; color:#7c4dff; }
-  .badge.live { background:#e4f5ec; color:var(--green); }
-  .badge.banned { background:#fbe7e7; color:var(--red); }
-  .badge.member { background:#fdf3d7; color:#9a7400; }
-  .badge.pending { background:#e8eefc; color:var(--blue); }
-  .badge.locked { background:#fdf3e0; color:var(--amber); }
-  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#c4cdd9; margin-right:6px; vertical-align:1px; }
-  .dot.on { background:var(--green); box-shadow:0 0 0 3px rgba(31,157,87,.18); }
+  tbody tr:hover { background:#1c2128; }
+  .badge { display:inline-block; padding:1px 8px; border-radius:999px; font-size:11px; font-weight:700;
+    background:rgba(56,139,253,.16); color:#79c0ff; }
+  .badge.dev { background:rgba(137,87,229,.2); color:#d2a8ff; }
+  .badge.live { background:rgba(46,160,67,.18); color:var(--green-bright); }
+  .badge.banned { background:rgba(248,81,73,.16); color:#ff7b72; }
+  .badge.member { background:rgba(210,153,34,.18); color:#e3b341; }
+  .badge.pending { background:rgba(56,139,253,.16); color:#79c0ff; }
+  .badge.locked { background:rgba(210,153,34,.18); color:var(--amber); }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#484f58; margin-right:6px; vertical-align:1px; }
+  .dot.on { background:var(--green-bright); box-shadow:0 0 0 3px rgba(63,185,80,.2); }
   button { font:inherit; font-size:12.5px; padding:7px 12px; border-radius:8px; border:1px solid var(--line);
-    background:var(--panel); color:var(--text); cursor:pointer; min-height:34px; transition:background .12s,border-color .12s; }
-  button:hover { background:#f2f6fd; border-color:#c3d2ea; }
-  button.primary { background:var(--blue); border-color:var(--blue); color:#fff; font-weight:700; }
-  button.primary:hover { background:#255fd4; }
-  button.danger { color:var(--red); }
-  button.danger:hover { background:#fdf0f0; border-color:#f0c4c4; }
+    background:var(--elev); color:var(--text); cursor:pointer; min-height:34px; transition:background .12s,border-color .12s; }
+  button:hover { background:#262c36; border-color:#484f58; }
+  button.primary { background:var(--green); border-color:var(--green); color:#fff; font-weight:700; }
+  button.primary:hover { background:#238636; }
+  button.danger { color:#ff7b72; }
+  button.danger:hover { background:rgba(248,81,73,.14); border-color:rgba(248,81,73,.5); }
   button:disabled { opacity:.5; cursor:default; }
   input, select { font:inherit; font-size:14px; padding:9px 11px; border:1px solid var(--line);
-    border-radius:8px; background:#fff; color:var(--text); }
-  input:focus, select:focus { outline:2px solid rgba(47,111,237,.35); border-color:var(--blue); }
+    border-radius:8px; background:#0d1117; color:var(--text); color-scheme:dark; }
+  input:focus, select:focus { outline:2px solid rgba(63,185,80,.45); border-color:var(--green); }
   .login { max-width:380px; margin:9vh auto 0; padding:26px; }
   .login input { width:100%; font-size:16px; }
   .login .field { margin-bottom:12px; }
@@ -69,7 +92,7 @@
   .dim { color:var(--dim); font-size:12px; }
   .actions { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
   .scroll { overflow-x:auto; }
-  .editor { border:1px solid var(--blue); border-radius:12px; padding:14px; margin-bottom:12px; background:#f7faff; }
+  .editor { border:1px solid var(--green); border-radius:12px; padding:14px; margin-bottom:12px; background:#12261a; }
   .editor h3 { margin:0 0 10px; font-size:14px; }
   .editor label { display:flex; align-items:center; gap:8px; font-size:13px; margin-bottom:8px; }
   .editor input[type="checkbox"] { width:18px; height:18px; }
@@ -77,54 +100,67 @@
   .toolbar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
   .toolbar input[type="search"] { width:220px; padding:8px 10px; }
   .chip { border-radius:999px; padding:5px 12px; font-size:12px; min-height:30px; }
-  .chip.active { background:var(--blue); border-color:var(--blue); color:#fff; font-weight:700; }
-  .alert { background:#fff8e6; border:1px solid #f0d48a; color:#8a6400; border-radius:12px;
-    padding:11px 14px; margin-bottom:16px; font-size:13px; }
+  .chip.active { background:var(--green); border-color:var(--green); color:#fff; font-weight:700; }
+  .alert { background:rgba(210,153,34,.13); border:1px solid rgba(210,153,34,.5); color:#e3b341;
+    border-radius:12px; padding:11px 14px; margin-bottom:16px; font-size:13px; }
   td .actions button { padding:4px 8px; font-size:12px; min-height:28px; }
+  a { color:#79c0ff; }
   @media (max-width:640px) { header { padding:10px 14px; } main { padding:14px 10px 40px; } .panel { padding:14px; } }
-
   .layout { display:flex; align-items:flex-start; }
-  .sidebar { width:188px; flex:0 0 188px; position:sticky; top:57px; height:calc(100vh - 57px);
-    background:#131c2b; color:#c7d3e6; padding:16px 10px; overflow-y:auto; }
-  .sidebar .nav-title { font-size:10px; letter-spacing:1.2px; color:#66788f; padding:10px 10px 6px; }
+  .sidebar { width:196px; flex:0 0 196px; position:sticky; top:57px; height:calc(100vh - 57px);
+    background:#010409; color:#c9d1d9; padding:16px 10px; overflow-y:auto;
+    border-right:1px solid var(--line); }
+  .sidebar .brand { display:flex; align-items:center; gap:10px; padding:4px 10px 14px;
+    border-bottom:1px solid var(--line); margin-bottom:10px; }
+  .sidebar .brand .t { font-weight:800; font-size:14px; line-height:1.2; }
+  .sidebar .brand .d { color:var(--dim); font-size:11px; }
+  .sidebar .nav-title { font-size:10px; letter-spacing:1.2px; color:#6e7681; padding:10px 10px 6px; }
   .nav-item { display:flex; align-items:center; gap:9px; width:100%; text-align:left;
-    background:transparent; border:0; color:#c7d3e6; padding:9px 10px; border-radius:9px;
+    background:transparent; border:0; color:#c9d1d9; padding:9px 10px; border-radius:9px;
     font-size:13px; cursor:pointer; min-height:36px; }
-  .nav-item:hover { background:#1e2a3f; }
-  .nav-item.active { background:var(--blue); color:#fff; font-weight:700; }
-  .nav-item .cnt { margin-left:auto; background:#27374f; color:#aebdd2; font-size:11px;
+  .nav-item:hover { background:#161b22; }
+  .nav-item.active { background:rgba(46,160,67,.22); color:#fff; font-weight:700;
+    box-shadow:inset 2px 0 0 var(--green-bright); }
+  .nav-item .cnt { margin-left:auto; background:#21262d; color:#c9d1d9; font-size:11px;
     padding:1px 7px; border-radius:999px; font-weight:700; }
-  .nav-item.active .cnt { background:rgba(255,255,255,.22); color:#fff; }
+  .nav-item.active .cnt { background:rgba(63,185,80,.35); color:#fff; }
   .content { flex:1; min-width:0; }
   @media (max-width:760px) {
     .sidebar { width:56px; flex-basis:56px; padding:12px 6px; }
-    .sidebar .nav-label, .sidebar .nav-title, .nav-item .cnt { display:none; }
+    .sidebar .nav-label, .sidebar .nav-title, .nav-item .cnt,
+    .sidebar .brand .t, .sidebar .brand .d { display:none; }
+    .sidebar .brand { justify-content:center; padding:4px 0 12px; }
     .nav-item { justify-content:center; padding:10px 4px; }
   }
   [hidden] { display:none !important; }
-  .ai-box { border:1px solid var(--line); border-radius:12px; padding:14px; margin:14px 0; background:#f8fafd; }
+  .ai-box { border:1px solid var(--line); border-radius:12px; padding:14px; margin:14px 0; background:var(--elev); }
   .ai-box h3 { margin:0 0 8px; font-size:14px; }
   .ai-box .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; }
   .ai-box input { flex:1; min-width:160px; }
-  .ai-review { margin-top:6px; padding:8px 10px; border-radius:8px; background:#f3f0ff; border:1px solid #ddd2fb; font-size:12.5px; }
+  .ai-review { margin-top:6px; padding:8px 10px; border-radius:8px;
+    background:rgba(137,87,229,.14); border:1px solid rgba(137,87,229,.45); font-size:12.5px; }
   .board-wrap { display:flex; gap:16px; flex-wrap:wrap; }
   .board { display:grid; grid-template-columns:repeat(8,1fr); width:min(400px,86vw); aspect-ratio:1;
     border:2px solid #8a6d4f; border-radius:6px; overflow:hidden; flex:0 0 auto; }
   .sq { display:flex; align-items:center; justify-content:center; font-size:clamp(22px,6vw,38px); line-height:1; position:relative; }
   .sq.light { background:#f0d9b5; } .sq.dark { background:#b58863; }
-  .sq.last { box-shadow:inset 0 0 0 3px rgba(47,111,237,.75); }
+  .sq.last { box-shadow:inset 0 0 0 3px rgba(63,185,80,.85); }
   .sq .wp { color:#fff; text-shadow:0 0 2px #000,0 1px 2px rgba(0,0,0,.7); }
   .sq .bp { color:#1a1a1a; text-shadow:0 0 2px rgba(255,255,255,.35); }
   .move-list { flex:1; min-width:180px; max-height:400px; overflow-y:auto; font-size:13px; }
   .move-list button { padding:3px 8px; min-height:26px; margin:2px; font-variant-numeric:tabular-nums; }
-  .move-list button.cur { background:var(--blue); color:#fff; border-color:var(--blue); font-weight:700; }
+  .move-list button.cur { background:var(--green); color:#fff; border-color:var(--green); font-weight:700; }
+  .modal-card { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:14px; width:100%; overflow-y:auto; padding:20px; }
 </style>
 </head>
 <body>
 <header>
   <div>
-    <h1>ykx-chess 数据管理器<span class="tag">ADMIN</span></h1>
-    <div class="sub" id="who">未登录</div>
+    <h1><span class="logo-mark" aria-hidden="true">♞</span>
+      <span class="brand-name">哨兵 <span class="en">Sentinel</span>
+      <span class="tag">ADMIN</span>
+      <div class="sub">ykx-chess 管理后台 · <span id="who">未登录</span></div></span></h1>
   </div>
   <div class="actions">
     <span class="sub" id="updatedAt"></span>
@@ -136,7 +172,7 @@
 </header>
 <main>
   <section class="panel login" id="loginPanel">
-    <h2>开发者登录</h2>
+    <h2>哨兵 Sentinel · 开发者登录</h2>
     <div class="field"><input id="username" placeholder="用户名" autocomplete="username" /></div>
     <div class="field"><input id="password" type="password" placeholder="密码" autocomplete="current-password" /></div>
     <div class="err" id="loginErr"></div>
@@ -147,8 +183,10 @@
   <section id="dash" hidden>
    <div class="layout">
     <nav class="sidebar">
+      <div class="brand"><span class="logo-mark" aria-hidden="true">♞</span>
+        <span><span class="t">哨兵 Sentinel</span><br><span class="d">ykx-chess 管理后台</span></span></div>
       <div class="nav-title">管理</div>
-      <button class="nav-item active" data-nav="overview">▦<span class="nav-label">总览</span></button>
+      <button class="nav-item active" data-nav="overview">▦<span class="nav-label">数据大屏</span></button>
       <button class="nav-item" data-nav="users">👥<span class="nav-label">用户</span><span class="cnt" id="navUserCnt"></span></button>
       <button class="nav-item" data-nav="rooms">♟<span class="nav-label">联机房间</span><span class="cnt" id="navRoomCnt"></span></button>
       <button class="nav-item" data-nav="messages">💬<span class="nav-label">聊天审查</span></button>
@@ -162,18 +200,72 @@
     </nav>
     <div class="content">
     <div class="panel" data-section="overview">
-      <h2>总览</h2>
+      <h2>哨兵数据大屏</h2>
+      <div class="toolbar">
+        <span class="dim">分析范围</span>
+        <button class="chip" data-range="7">7 天</button>
+        <button class="chip" data-range="14">14 天</button>
+        <button class="chip active" data-range="30">30 天</button>
+        <button class="chip" data-range="90">90 天</button>
+        <button id="exportAnalytics">导出分析 CSV</button>
+        <button id="exportRisk">导出风险名单 CSV</button>
+        <span class="dim" id="analyticsNote"></span>
+      </div>
       <div class="cards" id="cards"></div>
     </div>
-    <div class="panel" data-section="overview">
-      <h2>近 14 天趋势</h2>
-      <div id="chartBox" class="dim">加载中…</div>
-      <div class="dim" style="margin-top:8px">
-        <span style="color:#2f6fed">■</span> 新注册
-        <span style="color:#1f9d57;margin-left:12px">■</span> 新房间
-        <span style="color:#b97d10;margin-left:12px">■</span> 聊天消息
+    <div class="chart-grid" data-section="overview">
+      <div class="panel">
+        <h2>用户增长</h2>
+        <div class="chart-box" id="growthChart"><span class="dim">加载中…</span></div>
+        <div class="legend"><span><i class="swatch" style="background:#3fb950"></i>每日新注册</span>
+          <span><i class="swatch" style="background:#388bfd"></i>累计用户</span></div>
+      </div>
+      <div class="panel">
+        <h2>日活</h2>
+        <div class="chart-box" id="dauChart"><span class="dim">加载中…</span></div>
+        <div class="legend"><span>按会话活跃估算，历史为下限</span></div>
+      </div>
+      <div class="panel">
+        <h2>对局量</h2>
+        <div class="chart-box" id="roomsChart"><span class="dim">加载中…</span></div>
+        <div class="legend"><span><i class="swatch" style="background:#3fb950"></i>新房间</span>
+          <span><i class="swatch" style="background:#d29922"></i>已结束（按更新日）</span></div>
+      </div>
+      <div class="panel">
+        <h2>谜题完成</h2>
+        <div class="chart-box" id="puzzleChart"><span class="dim">加载中…</span></div>
+        <div class="legend"><span id="puzzleNote">活动记录口径</span></div>
+      </div>
+      <div class="panel">
+        <h2>ELO 分布</h2>
+        <div class="chart-box" id="eloChart"><span class="dim">加载中…</span></div>
+        <div class="legend" id="eloNote"></div>
+      </div>
+      <div class="panel">
+        <h2>留存（注册后 7 日回访）</h2>
+        <div class="chart-box" id="retentionBox"><span class="dim">加载中…</span></div>
+        <div class="legend"><span>粗算下限：会话会被新设备登录替换</span></div>
+      </div>
+      <div class="panel">
+        <h2>活动参与</h2>
+        <div class="chart-box" id="activityBox"><span class="dim">加载中…</span></div>
+      </div>
+      <div class="panel">
+        <h2>会员</h2>
+        <div class="chart-box" id="memberBox"><span class="dim">加载中…</span></div>
+      </div>
+      <div class="panel">
+        <h2>风险雷达（Top 5）</h2>
+        <div class="chart-box" id="riskTopBox"><span class="dim">加载中…</span></div>
+        <div class="legend"><span>多信号加权排序，只提示人工处理</span></div>
+      </div>
+      <div class="panel">
+        <h2>AI 审核反馈</h2>
+        <div class="chart-box" id="aiFeedbackBox"><span class="dim">加载中…</span></div>
+        <div class="legend"><span>AI 建议与维护者最终处理的一致率</span></div>
       </div>
     </div>
+    <div style="height:16px" data-section="overview"></div>
     <div class="alert" id="pendingAlert" data-section="overview users" hidden></div>
     <div class="panel" data-section="maintenance">
       <h2>维护模式</h2>
@@ -184,7 +276,7 @@
         <button class="danger" id="maintenanceOn">开启维护</button>
         <button id="maintenanceOff">关闭维护</button>
       </div>
-      <div style="margin-top:14px;border-top:1px solid #e5e9f0;padding-top:12px">
+      <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
         <div style="font-weight:600;margin-bottom:8px">定时维护
           <select id="schedTz" style="margin-left:8px">
             <option value="Asia/Shanghai">按北京时间填写</option>
@@ -295,7 +387,16 @@
           <label style="font-size:13px"><input type="checkbox" id="aiAutoReport" checked /> 新举报自动 AI 预审</label>
         </div>
       </div>
-      <h3 style="font-size:14px">待审标记</h3>
+      <h3 style="font-size:14px">风险评分名单（多信号加权排序）</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>风险分</th><th>用户</th><th>信誉</th><th>信号</th><th>操作</th></tr></thead>
+        <tbody id="riskBody"><tr><td colspan="5" class="dim">加载中…</td></tr></tbody>
+      </table></div>
+      <div class="ai-box">
+        <h3>AI 审核反馈统计</h3>
+        <div id="aiFeedbackDetail" class="dim">加载中…</div>
+      </div>
+      <h3 style="font-size:14px">待审标记（按风险分排序）</h3>
       <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
         <label style="font-size:13px"><input type="checkbox" id="flagCheckAll" /> 全选待审</label>
         <button id="flagBatchConfirm">批量确认扣分</button>
@@ -303,7 +404,7 @@
         <span class="dim" id="flagBatchResult"></span>
       </div>
       <div class="scroll"><table>
-        <thead><tr><th></th><th>时间</th><th>用户</th><th>类型</th><th>详情</th><th>拟扣分</th><th>状态</th><th>操作</th></tr></thead>
+        <thead><tr><th></th><th>风险分</th><th>时间</th><th>用户</th><th>类型</th><th>详情</th><th>拟扣分</th><th>状态</th><th>操作</th></tr></thead>
         <tbody id="flagsBody"></tbody>
       </table></div>
       <h3 style="font-size:14px;margin-top:18px">信誉分最低用户</h3>
@@ -339,7 +440,7 @@
         <input type="text" id="bcBody" placeholder="通知内容（可选）" style="flex:2;min-width:200px" />
         <button class="primary" id="bcSend">发送给所有用户</button>
       </div>
-      <div style="font-size:12px;color:#5b6b82;margin:-8px 0 16px">批量发送在「用户」页顶部；单人发送：用户行「发通知」按钮。</div>
+      <div style="font-size:12px;color:var(--dim);margin:-8px 0 16px">批量发送在「用户」页顶部；单人发送：用户行「发通知」按钮。</div>
       <div style="font-weight:600;font-size:13px;margin-bottom:8px">发布公告</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
         <select id="annKind">
@@ -366,6 +467,8 @@
         <button id="exportUsers">导出用户 CSV</button>
         <button id="exportRooms">导出对局 CSV</button>
         <button id="exportCredit">导出信誉日志 CSV</button>
+        <button id="exportAnalytics2">导出分析 CSV</button>
+        <button id="exportRisk2">导出风险名单 CSV</button>
       </div>
       <p class="dim" style="margin-top:14px">快捷链接：
         <a href="https://ykx-chess.pages.dev/" target="_blank" rel="noopener">主站</a> ·
@@ -377,7 +480,7 @@
    </div>
   </section>
 <div id="detailModal" hidden style="position:fixed;inset:0;background:rgba(10,16,28,.5);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px">
-  <div style="background:#fff;border-radius:14px;max-width:640px;width:100%;max-height:86vh;overflow-y:auto;padding:20px">
+  <div class="modal-card" style="max-width:640px;max-height:86vh">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <h3 id="detailTitle" style="margin:0;font-size:15px">用户详情</h3>
       <button id="detailClose">关闭</button>
@@ -386,7 +489,7 @@
   </div>
 </div>
 <div id="gameModal" hidden style="position:fixed;inset:0;background:rgba(10,16,28,.55);z-index:110;display:flex;align-items:center;justify-content:center;padding:14px">
-  <div style="background:#fff;border-radius:14px;max-width:860px;width:100%;max-height:92vh;overflow-y:auto;padding:20px">
+  <div class="modal-card" style="max-width:860px;max-height:92vh">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
       <h3 id="gameTitle" style="margin:0;font-size:15px">对局回放</h3>
       <button id="gameClose">关闭</button>
@@ -465,7 +568,7 @@ function showLogin(msg) {
   $("who").textContent = "未登录";
   if (msg) $("loginErr").textContent = msg;
 }
-var userFilter = "all", roomFilter = "all", autoTimer = null;
+var userFilter = "all", roomFilter = "all", autoTimer = null, analyticsDays = 30;
 function renderUsers() {
   var q = ($("userSearch").value || "").trim().toLowerCase();
   var list = (window._users || []).filter(function (u) {
@@ -501,7 +604,7 @@ function renderRooms() {
         "<td>" + fmtTime(r.updatedAt) + "</td>" +
         '<td><button data-view-game="' + esc(r.code) + '">查看对局</button>' +
         '<button class="danger" data-del-room="' + r.id + '" data-code="' + esc(r.code) + '">删除</button></td></tr>';
-    }).join("") || '<tr><td colspan="8" class="dim">没有符合条件的房间</td></tr>';
+    }).join("") || '<tr><td colspan="9" class="dim">没有符合条件的房间</td></tr>';
   bindActions();
 }
 function userRow(u) {
@@ -523,7 +626,7 @@ function userRow(u) {
           : '<span class="dim">—</span>') + "</td>" +
         "<td>" + (dev ? 676767 : (u.elo || 1200)) + '<span class="dim"> / ' + (u.online_games || 0) + "局</span></td>" +
         "<td>" + (dev ? '<span class="dim">豁免</span>' :
-          '<strong style="color:' + ((u.credit == null ? 100 : u.credit) < 60 ? "#c0392b" : (u.credit == null ? 100 : u.credit) < 80 ? "#b97d10" : "#1e8449") + '">' +
+          '<strong style="color:' + ((u.credit == null ? 100 : u.credit) < 60 ? "#f85149" : (u.credit == null ? 100 : u.credit) < 80 ? "#d29922" : "#3fb950") + '">' +
           (u.credit == null ? 100 : u.credit) + "</strong>") + "</td>" +
         "<td>" + status + (u.chat_muted ? ' <span class="badge banned">禁言' + (u.chat_muted_until ? "至" + fmtTime(u.chat_muted_until) : "") + '</span>' : "") + "</td><td>" + roomsToday + "</td>" +
         "<td>" + fmtTime(u.created_at) + "</td>" +
@@ -562,7 +665,8 @@ function refresh() {
     api("/api/admin/rooms"),
     api("/api/admin/messages"),
     api("/api/admin/maintenance"),
-    api("/api/admin/stats"),
+    api("/api/admin/analytics?days=" + analyticsDays),
+    api("/api/admin/risk"),
     api("/api/admin/logs"),
     api("/api/admin/reports"),
     api("/api/admin/activities"),
@@ -572,16 +676,17 @@ function refresh() {
   ]).then(function (results) {
     var overview = results[0], users = results[1], rooms = results[2], messages = results[3];
     var maint = results[4];
-    renderChart(results[5]);
-    renderLogs(results[6]);
-    renderReports(results[7]);
-    renderActivitiesAdmin(results[8]);
-    renderSuggestions(results[9]);
-    renderCreditAdmin(results[10]);
-    renderAiConfig(results[11]);
+    renderAnalytics(results[5]);
+    renderRisk(results[6]);
+    renderLogs(results[7]);
+    renderReports(results[8]);
+    renderActivitiesAdmin(results[9]);
+    renderSuggestions(results[10]);
+    renderCreditAdmin(results[11]);
+    renderAiConfig(results[12]);
     if (maint && maint.ok) {
       $("maintenanceState").textContent = maint.maintenance ? "🔴 维护中" : "🟢 正常运行";
-      $("maintenanceState").style.color = maint.maintenance ? "#c0392b" : "#1e8449";
+      $("maintenanceState").style.color = maint.maintenance ? "#f85149" : "#3fb950";
       if (maint.message) $("maintenanceMessage").value = maint.message;
       window._sched = maint.schedule || null;
       renderSched();
@@ -618,6 +723,24 @@ function refresh() {
     $("cards").innerHTML += '<div class="card"><div class="k">当前在线</div><div class="v">' + onlineCount + "</div></div>";
     $("cards").innerHTML += '<div class="card"><div class="k">会员</div><div class="v">' + memberCount + "</div></div>" +
       '<div class="card' + (pending.length ? " warn" : "") + '"><div class="k">待审批申请</div><div class="v">' + pending.length + "</div></div>";
+    var an = window._analytics;
+    if (an && an.ok) {
+      var sm = an.summary;
+      $("cards").innerHTML =
+        kpi("注册用户", sm.users, "今日 +" + sm.newToday) +
+        kpi("日活 DAU", sm.dauToday, "周活 " + sm.wau + " · 月活 " + sm.mau) +
+        kpi("当前在线", sm.onlineNow, "有效会话 " + c.sessions) +
+        kpi("会员", sm.members, "占比 " + (sm.memberRate == null ? "—" : sm.memberRate + "%") +
+          (sm.memberPending ? " · 待审批 " + sm.memberPending : "")) +
+        kpi("对局房间", sm.rooms, "今日 " + sm.roomsToday + " · 已结束 " + sm.roomsFinished) +
+        kpi("进行中房间", sm.roomsActive, "等待中 " + sm.roomsWaiting) +
+        kpi("谜题完成", sm.puzzlesDone, sm.puzzleUsers + " 人参与") +
+        kpi("7 日留存", an.retention.rate == null ? "—" : an.retention.rate + "%",
+          an.retention.returned7d + " / " + an.retention.eligible + " 人回访") +
+        kpi("待审标记", sm.pendingFlags, "待处理举报 " + sm.openReports,
+          sm.pendingFlags ? "warn" : "good") +
+        kpi("封禁账号", sm.banned, "开发者 " + sm.developers, sm.banned ? "bad" : "");
+    }
     $("updatedAt").textContent = "更新于 " + fmtTime(Date.now());
     renderUsers();
     renderRooms();
@@ -965,7 +1088,7 @@ function loadAnnouncements() {
   api("/api/announcements").then(function (d) {
     var kinds = { version: "版本更新", maintenance: "维护通知", activity: "活动通知" };
     $("annList").innerHTML = (d.announcements || []).map(function (a) {
-      return '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #e2e8f0">' +
+      return '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)">' +
         '<span style="flex:1"><strong>[' + (kinds[a.kind] || a.kind) + "] " + esc(a.title) + "</strong> " +
         '<span class="dim">' + fmtTime(a.createdAt) + "</span>" +
         (a.body ? '<div class="dim">' + esc(a.body) + "</div>" : "") +
@@ -1052,34 +1175,269 @@ $("exportCredit").addEventListener("click", function () {
     ["id","user_id","username","delta","reason","created_at"],
     function (r) { return [r.id,r.user_id,r.username||"",r.delta,r.reason,new Date(r.created_at).toISOString()]; });
 });
-function renderChart(stats) {
-  var box = $("chartBox");
-  if (!stats || !stats.ok) { box.textContent = "统计加载失败"; return; }
-  var days = stats.days;
-  var max = 1;
-  days.forEach(function (d) { max = Math.max(max, d.users, d.rooms, d.messages); });
-  var W = 720, H = 180, pad = 24, bw = (W - pad * 2) / days.length;
-  var svg = '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto">';
-  days.forEach(function (d, i) {
-    var x = pad + i * bw;
-    var series = [[d.users, "#2f6fed"], [d.rooms, "#1f9d57"], [d.messages, "#b97d10"]];
-    series.forEach(function (sr, j) {
-      var h = Math.round((H - 40) * sr[0] / max);
-      svg += '<rect x="' + (x + 3 + j * (bw / 3 - 2)) + '" y="' + (H - 24 - h) + '" width="' + (bw / 3 - 4) +
-        '" height="' + Math.max(h, sr[0] ? 2 : 0) + '" rx="2" fill="' + sr[1] + '"><title>' +
-        d.date + " " + sr[0] + "</title></rect>";
-    });
-    svg += '<text x="' + (x + bw / 2) + '" y="' + (H - 8) + '" font-size="9" fill="#68758a" text-anchor="middle">' + d.date + "</text>";
-  });
-  svg += "</svg>";
-  box.innerHTML = svg;
+function kpi(k, v, sub, cls) {
+  return '<div class="card' + (cls ? " " + cls : "") + '"><div class="k">' + k +
+    '</div><div class="v">' + v + '</div><div class="s">' + (sub || "") + "</div></div>";
 }
+/* 纯 SVG 图表（无外部库） */
+function svgBars(days, series) {
+  var W = 640, H = 190, padL = 34, padB = 26, padT = 12;
+  var max = 1;
+  days.forEach(function (d) {
+    series.forEach(function (sr) { max = Math.max(max, d[sr.key] || 0); });
+  });
+  var bw = (W - padL - 8) / Math.max(days.length, 1);
+  var svg = '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto" role="img">';
+  [0, 0.5, 1].forEach(function (f) {
+    var y = padT + (H - padT - padB) * (1 - f);
+    svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - 8) + '" y2="' + y +
+      '" stroke="#21262d" stroke-width="1"/>' +
+      '<text x="' + (padL - 5) + '" y="' + (y + 3) + '" font-size="9" fill="#8b949e" text-anchor="end">' +
+      Math.round(max * f) + "</text>";
+  });
+  days.forEach(function (d, i) {
+    var x = padL + i * bw;
+    series.forEach(function (sr, j) {
+      var v = d[sr.key] || 0;
+      var h = (H - padT - padB) * v / max;
+      var w = Math.max(2, bw / series.length - 2);
+      svg += '<rect x="' + (x + 1 + j * (bw / series.length)) + '" y="' + (H - padB - h) +
+        '" width="' + w + '" height="' + Math.max(h, v ? 2 : 0) + '" rx="2" fill="' +
+        sr.color + '"><title>' + d.date + " " + sr.label + " " + v + "</title></rect>";
+    });
+    if (days.length <= 14 || i % Math.ceil(days.length / 10) === 0) {
+      svg += '<text x="' + (x + bw / 2) + '" y="' + (H - 8) +
+        '" font-size="9" fill="#8b949e" text-anchor="middle">' + d.date.slice(5) + "</text>";
+    }
+  });
+  return svg + "</svg>";
+}
+function svgLine(days, key, color, label, barsKey, barsColor, barsLabel) {
+  var W = 640, H = 190, padL = 38, padB = 26, padT = 12;
+  var max = 1;
+  days.forEach(function (d) { max = Math.max(max, d[key] || 0); });
+  var bw = (W - padL - 8) / Math.max(days.length, 1);
+  var svg = '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto" role="img">';
+  [0, 0.5, 1].forEach(function (f) {
+    var y = padT + (H - padT - padB) * (1 - f);
+    svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - 8) + '" y2="' + y +
+      '" stroke="#21262d" stroke-width="1"/>' +
+      '<text x="' + (padL - 5) + '" y="' + (y + 3) + '" font-size="9" fill="#8b949e" text-anchor="end">' +
+      Math.round(max * f) + "</text>";
+  });
+  if (barsKey) {
+    var bmax = 1;
+    days.forEach(function (d) { bmax = Math.max(bmax, d[barsKey] || 0); });
+    days.forEach(function (d, i) {
+      var v = d[barsKey] || 0;
+      var h = (H - padT - padB) * v / bmax;
+      svg += '<rect x="' + (padL + i * bw + 1) + '" y="' + (H - padB - h) +
+        '" width="' + Math.max(2, bw - 3) + '" height="' + Math.max(h, v ? 2 : 0) +
+        '" rx="2" fill="' + barsColor + '" opacity="0.75"><title>' + d.date + " " +
+        barsLabel + " " + v + "</title></rect>";
+    });
+  }
+  var pts = days.map(function (d, i) {
+    var x = padL + i * bw + bw / 2;
+    var y = padT + (H - padT - padB) * (1 - (d[key] || 0) / max);
+    return x.toFixed(1) + "," + y.toFixed(1);
+  }).join(" ");
+  svg += '<polyline points="' + pts + '" fill="none" stroke="' + color +
+    '" stroke-width="2.5" stroke-linejoin="round"/>';
+  days.forEach(function (d, i) {
+    var x = padL + i * bw + bw / 2;
+    var y = padT + (H - padT - padB) * (1 - (d[key] || 0) / max);
+    svg += '<circle cx="' + x + '" cy="' + y + '" r="3" fill="' + color +
+      '"><title>' + d.date + " " + label + " " + (d[key] || 0) + "</title></circle>";
+    if (days.length <= 14 || i % Math.ceil(days.length / 10) === 0) {
+      svg += '<text x="' + x + '" y="' + (H - 8) +
+        '" font-size="9" fill="#8b949e" text-anchor="middle">' + d.date.slice(5) + "</text>";
+    }
+  });
+  return svg + "</svg>";
+}
+function svgHistogram(buckets) {
+  var W = 640, H = 190, padL = 34, padB = 30, padT = 16;
+  var max = 1;
+  buckets.forEach(function (b) { max = Math.max(max, b.count); });
+  var bw = (W - padL - 8) / buckets.length;
+  var svg = '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto" role="img">';
+  buckets.forEach(function (b, i) {
+    var h = (H - padT - padB) * b.count / max;
+    var x = padL + i * bw;
+    svg += '<rect x="' + (x + 3) + '" y="' + (H - padB - h) + '" width="' + (bw - 6) +
+      '" height="' + Math.max(h, b.count ? 2 : 0) + '" rx="3" fill="#2ea043">' +
+      "<title>" + b.label + "：" + b.count + " 人</title></rect>" +
+      '<text x="' + (x + bw / 2) + '" y="' + (H - padB - h - 4) +
+      '" font-size="10" fill="#e6edf3" text-anchor="middle">' + b.count + "</text>" +
+      '<text x="' + (x + bw / 2) + '" y="' + (H - 10) +
+      '" font-size="9" fill="#8b949e" text-anchor="middle">' + b.label + "</text>";
+  });
+  return svg + "</svg>";
+}
+function svgDonut(value, total, centerLabel) {
+  var pct = total ? value / total : 0;
+  var r = 62, c = 2 * Math.PI * r;
+  return '<svg viewBox="0 0 160 160" style="width:150px;height:auto" role="img">' +
+    '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke="#21262d" stroke-width="16"/>' +
+    '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke="#2ea043" stroke-width="16" ' +
+    'stroke-dasharray="' + (c * pct).toFixed(1) + " " + c.toFixed(1) + '" ' +
+    'transform="rotate(-90 80 80)" stroke-linecap="round"/>' +
+    '<text x="80" y="76" font-size="24" font-weight="800" fill="#e6edf3" text-anchor="middle">' +
+    value + '</text><text x="80" y="96" font-size="11" fill="#8b949e" text-anchor="middle">' +
+    centerLabel + "</text></svg>";
+}
+function renderAnalytics(data) {
+  window._analytics = data && data.ok ? data : null;
+  if (!data || !data.ok) {
+    $("analyticsNote").textContent = "分析接口加载失败（后端可能未更新）";
+    return;
+  }
+  $("analyticsNote").textContent = "近 " + data.rangeDays + " 天 · 北京时间";
+  var days = data.daily || [];
+  $("growthChart").innerHTML = svgLine(days, "cumulativeUsers", "#388bfd", "累计用户",
+    "registrations", "#3fb950", "新注册");
+  $("dauChart").innerHTML = svgLine(days, "dau", "#3fb950", "日活");
+  $("roomsChart").innerHTML = svgBars(days, [
+    { key: "rooms", color: "#3fb950", label: "新房间" },
+    { key: "finishedRooms", color: "#d29922", label: "已结束" }]);
+  $("puzzleChart").innerHTML = svgBars(days, [
+    { key: "puzzles", color: "#8957e5", label: "谜题完成" }]);
+  $("puzzleNote").textContent = "累计 " + data.summary.puzzlesDone + " 题 · " +
+    data.summary.puzzleUsers + " 人（活动记录口径，按日为新记录）";
+  $("eloChart").innerHTML = svgHistogram(data.elo.histogram);
+  $("eloNote").innerHTML = "<span>平均 " + (data.elo.avg == null ? "—" : data.elo.avg) +
+    " · 中位 " + (data.elo.median == null ? "—" : data.elo.median) +
+    " · 最高 " + (data.elo.max == null ? "—" : data.elo.max) +
+    "（不含开发者）</span>";
+  var ret = data.retention;
+  $("retentionBox").innerHTML =
+    '<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">' +
+    svgDonut(ret.returned7d, ret.eligible, "7 日回访") +
+    '<div><div style="font-size:26px;font-weight:800">' +
+    (ret.rate == null ? "—" : ret.rate + "%") + '</div><div class="dim">' +
+    ret.returned7d + " / " + ret.eligible + " 位注册满 7 天用户回访</div>" +
+    (ret.cohorts.length
+      ? '<div class="dim" style="margin-top:8px">' + ret.cohorts.slice(-5).map(function (c) {
+          return c.date.slice(5) + " 注册 " + c.eligible + " 人 → " +
+            (c.rate == null ? "—" : c.rate + "%");
+        }).join("<br>") + "</div>"
+      : "") + "</div></div>";
+  var act = data.activity;
+  var actRows = [
+    ["活动参与人数", act.participants], ["打卡今日", act.checkedInToday],
+    ["最高连签", act.maxCheckinStreak + " 天"], ["AI 对局参与", act.aiPlayers],
+    ["谜题参与", act.puzzlePlayers], ["联机参与", act.onlinePlayers],
+    ["早鸟领取", act.claimed.early], ["社区领取", act.claimed.community],
+    ["邀请领取", act.claimed.invite], ["打卡领取", act.claimed.checkin]
+  ];
+  $("activityBox").innerHTML = '<div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(104px,1fr))">' +
+    actRows.map(function (r) { return kpi(r[0], r[1], ""); }).join("") + "</div>";
+  var sm = data.summary;
+  $("memberBox").innerHTML =
+    '<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">' +
+    svgDonut(sm.members, sm.users, "会员") +
+    '<div><div style="font-size:26px;font-weight:800">' +
+    (sm.memberRate == null ? "—" : sm.memberRate + "%") + '</div><div class="dim">' +
+    sm.members + " / " + sm.users + " 位用户是会员</div>" +
+    '<div class="dim" style="margin-top:8px">待审批申请 ' + sm.memberPending +
+    "<br>7 天内到期 " + sm.membersExpiring7d + "</div></div></div>";
+}
+function riskClass(level) {
+  return level === "high" ? "risk-high" : level === "medium" ? "risk-medium" : "risk-low";
+}
+function riskColor(level) {
+  return level === "high" ? "#f85149" : level === "medium" ? "#d29922" : "#8b949e";
+}
+function renderRisk(data) {
+  window._risk = data && data.ok ? data : null;
+  var body = $("riskBody");
+  if (!data || !data.ok) {
+    body.innerHTML = '<tr><td colspan="5" class="dim">风险接口加载失败（后端可能未更新）</td></tr>';
+    $("riskTopBox").innerHTML = '<span class="dim">加载失败</span>';
+    $("aiFeedbackBox").innerHTML = '<span class="dim">加载失败</span>';
+    $("aiFeedbackDetail").textContent = "加载失败";
+    return;
+  }
+  var list = data.risk || [];
+  body.innerHTML = list.map(function (r) {
+    return "<tr><td><span class=\"" + riskClass(r.level) + '">' + r.score + "</span>" +
+      '<div class="score-bar"><i style="width:' + r.score + "%;background:" +
+      riskColor(r.level) + '"></i></div></td>' +
+      "<td>" + esc(r.nickname) + " @" + esc(r.username) + " #" + r.id +
+      (r.banned ? ' <span class="badge banned">已封禁</span>' : "") +
+      '<div class="dim">ELO ' + r.elo + " · 联机 " + r.onlineGames + " 局</div></td>" +
+      "<td>" + r.credit + "</td><td>" + esc((r.reasons || []).join("；")) + "</td>" +
+      '<td><button data-detail="' + r.id + '" data-name="' + esc(r.username) +
+      '">详情</button></td></tr>';
+  }).join("") || '<tr><td colspan="5" class="dim">暂无风险信号</td></tr>';
+  $("riskTopBox").innerHTML = list.slice(0, 5).map(function (r) {
+    return '<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)">' +
+      "<span>" + esc(r.nickname) + ' <span class="dim">@' + esc(r.username) + "</span></span>" +
+      '<span class="' + riskClass(r.level) + '">' + r.score + "</span></div>";
+  }).join("") || '<span class="dim">暂无风险信号</span>';
+  var fb = data.aiFeedback;
+  function fbLine(name, x) {
+    return "<div><strong>" + name + "</strong>：已评审 " + x.reviewed +
+      "，已处理 " + x.resolved + "，一致 " + x.agree + " / 不一致 " + x.disagree +
+      "，一致率 <strong>" + (x.agreementRate == null ? "—（样本不足）" : x.agreementRate + "%") +
+      "</strong></div>";
+  }
+  $("aiFeedbackBox").innerHTML =
+    '<div style="font-size:26px;font-weight:800">' +
+    (fb.overall.agreementRate == null ? "—" : fb.overall.agreementRate + "%") +
+    '</div><div class="dim">总体一致率（已处理样本 ' + fb.overall.resolved + "）</div>" +
+    '<div style="margin-top:10px;font-size:13px">' + fbLine("异常标记", fb.flags) +
+    fbLine("举报预审", fb.reports) + "</div>";
+  $("aiFeedbackDetail").innerHTML =
+    fbLine("异常标记", fb.flags) + fbLine("举报预审", fb.reports) +
+    '<div class="dim" style="margin-top:6px">标记扣分档位完全吻合率 ' +
+    (fb.flags.exactDeductRate == null ? "—" : fb.flags.exactDeductRate + "%") +
+    " · 举报处置完全吻合率 " +
+    (fb.reports.exactActionRate == null ? "—" : fb.reports.exactActionRate + "%") +
+    (fb.flags.avgConfidenceAgree != null
+      ? " · 一致时 AI 平均置信度 " + fb.flags.avgConfidenceAgree + "%" : "") +
+    (fb.flags.avgConfidenceDisagree != null
+      ? " · 不一致时 " + fb.flags.avgConfidenceDisagree + "%" : "") +
+    "<br>样本来自已有 AI 评审记录与维护者最终处理；样本少时仅供参考。</div>";
+}
+document.querySelectorAll("[data-range]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    analyticsDays = Number(b.getAttribute("data-range")) || 30;
+    document.querySelectorAll("[data-range]").forEach(function (x) {
+      x.classList.toggle("active", x === b);
+    });
+    refresh();
+  });
+});
+function exportAnalyticsCsv() {
+  exportCsv("analytics&days=" + analyticsDays, "sentinel-analytics.csv",
+    ["date", "registrations", "cumulative_users", "dau", "rooms", "finished_rooms",
+     "messages", "dms", "puzzles"],
+    function (d) {
+      return [d.date, d.registrations, d.cumulativeUsers, d.dau, d.rooms,
+        d.finishedRooms, d.messages, d.dms, d.puzzles];
+    });
+}
+function exportRiskCsv() {
+  exportCsv("risk", "sentinel-risk.csv",
+    ["score", "level", "id", "uid", "username", "nickname", "credit", "elo",
+     "pending_flags", "open_reports", "reasons"],
+    function (r) {
+      return [r.score, r.level, r.id, r.uid, r.username, r.nickname, r.credit,
+        r.elo, r.pendingFlags, r.openReports, r.reasons];
+    });
+}
+$("exportAnalytics").addEventListener("click", exportAnalyticsCsv);
+$("exportAnalytics2").addEventListener("click", exportAnalyticsCsv);
+$("exportRisk").addEventListener("click", exportRiskCsv);
+$("exportRisk2").addEventListener("click", exportRiskCsv);
 function renderCreditAdmin(data) {
   var body = $("flagsBody");
-  if (!data || !data.ok) { body.innerHTML = '<tr><td colspan="8" class="dim">加载失败</td></tr>'; return; }
+  if (!data || !data.ok) { body.innerHTML = '<tr><td colspan="9" class="dim">加载失败</td></tr>'; return; }
   var pending = (data.flags || []).filter(function (f) { return f.status === "pending"; }).length;
   $("navFlagCnt").textContent = pending || "";
-  var kinds = { abnormal_game: "异常对局", abnormal_account: "异常账号" };
+  var kinds = { abnormal_game: "异常对局", abnormal_account: "异常账号", manual_review: "人工复盘" };
   var statuses = { pending: "待审", confirmed: "已确认扣分", ignored: "已忽略" };
   body.innerHTML = (data.flags || []).map(function (f) {
     var ai = f.ai_review
@@ -1091,17 +1449,19 @@ function renderCreditAdmin(data) {
       : "";
     return "<tr><td>" + (f.status === "pending"
         ? '<input type="checkbox" class="flag-check" value="' + f.id + '">' : "") +
-      "</td><td>" + fmtTime(f.created_at) + "</td><td>" + esc(f.nickname) + " @" + esc(f.username) +
+      '</td><td><span class="' + (f.riskScore >= 50 ? "risk-high" : f.riskScore >= 25 ? "risk-medium" : "risk-low") +
+      '">' + (f.riskScore == null ? "—" : f.riskScore) + "</span></td><td>" +
+      fmtTime(f.created_at) + "</td><td>" + esc(f.nickname) + " @" + esc(f.username) +
       " #" + f.user_id + "</td><td>" + (kinds[f.kind] || esc(f.kind)) + "</td><td>" + esc(f.detail) + ai +
-      "</td><td>-" + f.deduct + "</td><td>" + (statuses[f.status] || esc(f.status)) + "</td><td>" +
+      "</td><td>" + (f.deduct ? "-" + f.deduct : "不扣分") + "</td><td>" + (statuses[f.status] || esc(f.status)) + "</td><td>" +
       '<div class="actions">' +
       (f.room_code ? '<button data-view-game="' + esc(f.room_code) + '">查看对局</button>' : "") +
       '<button data-flag-ai="' + f.id + '">AI 评审</button>' +
       (f.status === "pending"
-        ? '<button data-flag-confirm="' + f.id + '">确认扣分</button>' +
+        ? '<button data-flag-confirm="' + f.id + '">' + (f.deduct ? "确认扣分" : "确认复盘") + "</button>" +
           '<button data-flag-ignore="' + f.id + '">忽略</button>'
         : "") + "</div></td></tr>";
-  }).join("") || '<tr><td colspan="8" class="dim">暂无标记，点「运行异常检测」扫描</td></tr>';
+  }).join("") || '<tr><td colspan="9" class="dim">暂无标记，点「运行异常检测」扫描</td></tr>';
   body.querySelectorAll("[data-flag-ai]").forEach(function (b) {
     b.onclick = function () {
       b.disabled = true;
@@ -1233,7 +1593,7 @@ function renderActivitiesAdmin(data) {
   var names = { early: "早鸟访问", community: "社区意见收集" };
   box.innerHTML = ["early", "community"].map(function (k) {
     var c = data.config[k];
-    return '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px 0;border-bottom:1px solid #e2e8f0">' +
+    return '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)">' +
       '<strong style="min-width:110px">' + names[k] + "</strong>" +
       '<label style="font-size:13px"><input type="checkbox" id="actOn-' + k + '"' + (c.enabled ? " checked" : "") + " /> 开启</label>" +
       '<label style="font-size:13px">开始 <input type="datetime-local" id="actStart-' + k + '" value="' + tsToLocalInput(c.start) + '" /></label>' +
@@ -1262,10 +1622,10 @@ function renderSuggestions(data) {
   var pending = (data.suggestions || []).filter(function (x) { return x.status === "pending"; }).length;
   $("navSuggCnt").textContent = pending || "";
   var labels = { pending: "待审核", valid: "有效", invalid: "未通过" };
-  var colors = { pending: "#111", valid: "#1a9e54", invalid: "#d93025" };
+  var colors = { pending: "#e6edf3", valid: "#3fb950", invalid: "#f85149" };
   body.innerHTML = (data.suggestions || []).map(function (x) {
     return "<tr><td>" + fmtTime(x.created_at) + "</td><td>" + esc(x.nickname) + " @" + esc(x.username) +
-      "</td><td>" + esc(x.body) + '</td><td style="color:' + (colors[x.status] || "#111") + ';font-weight:600">' + (labels[x.status] || x.status) + "</td><td>" +
+      "</td><td>" + esc(x.body) + '</td><td style="color:' + (colors[x.status] || "#e6edf3") + ';font-weight:600">' + (labels[x.status] || x.status) + "</td><td>" +
       '<button data-sugg-valid="' + x.id + '">有效</button>' +
       '<button data-sugg-invalid="' + x.id + '">未通过</button>' +
       (x.status !== "pending" ? '<button data-sugg-pending="' + x.id + '">重置</button>' : "") +
