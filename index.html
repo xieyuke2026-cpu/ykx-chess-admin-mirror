@@ -182,6 +182,107 @@
   .move-list button.cur { background:var(--green); color:#fff; border-color:var(--green); font-weight:700; }
   .modal-card { background:var(--panel); color:var(--text); border:1px solid var(--line);
     border-radius:14px; width:100%; overflow-y:auto; padding:20px; }
+
+  /* 按钮层级：primary 主操作 / 默认次操作 / danger 危险 / danger-solid 重大危险 */
+  button:focus-visible { outline:2px solid var(--green-bright); outline-offset:1px; }
+  button.danger-solid { background:var(--red); border-color:var(--red); color:#fff; font-weight:700; }
+  button.danger-solid:hover { background:var(--red); filter:brightness(1.12); border-color:var(--red); }
+  /* 用户行操作下拉菜单（fixed 定位，避免被表格横向滚动容器裁剪） */
+  .user-menu { position:fixed; z-index:90; min-width:190px; max-height:78vh; overflow-y:auto;
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    box-shadow:var(--shadow); padding:6px; }
+  .user-menu .menu-head { font-size:11px; color:var(--dim); padding:5px 10px 7px;
+    border-bottom:1px solid var(--row-line); margin-bottom:4px; word-break:break-all; }
+  .user-menu button { display:block; width:100%; text-align:left; border:0; background:transparent;
+    padding:8px 10px; min-height:34px; border-radius:8px; font-size:13px; }
+  .user-menu button:hover { background:var(--hover2); border:0; }
+  .user-menu .menu-danger-zone { border-top:1px solid rgba(248,81,73,.45); margin-top:5px; padding-top:5px; }
+  .user-menu .menu-danger-zone button { color:var(--danger-text); }
+  .user-menu .menu-danger-zone button:hover { background:rgba(248,81,73,.14); }
+  /* 实时大屏大数字卡 */
+  .rt-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  .rt-card { border:1px solid var(--line); border-radius:14px; padding:18px 16px;
+    background:linear-gradient(180deg,var(--elev),var(--panel)); }
+  .rt-card .k { color:var(--dim); font-size:12.5px; display:flex; align-items:center; gap:6px; }
+  .rt-card .v { font-size:40px; font-weight:800; line-height:1.15; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .rt-card .s { color:var(--dim); font-size:11.5px; margin-top:3px; }
+  .rt-card.good .v { color:var(--green-bright); }
+  .rt-card.warn .v { color:var(--amber); }
+  .rt-card.bad .v { color:var(--red); }
+  .rt-card.hero { grid-column:span 2; }
+  .rt-card.hero .v { font-size:56px; }
+  @media (max-width:520px) { .rt-card.hero { grid-column:span 1; } .rt-card.hero .v { font-size:44px; } }
+  /* 告警开关 */
+  .alerts-box { display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap;
+    border:1px solid var(--line); border-radius:12px; padding:14px; margin-top:16px; background:var(--elev); }
+  .switch { position:relative; display:inline-block; width:50px; height:28px; flex:0 0 50px; }
+  .switch input { opacity:0; width:0; height:0; }
+  .switch .track { position:absolute; inset:0; border-radius:999px; background:var(--cnt-bg);
+    border:1px solid var(--line); transition:background .15s; cursor:pointer; }
+  .switch .track::after { content:""; position:absolute; width:22px; height:22px; border-radius:50%;
+    background:var(--panel); border:1px solid var(--line); top:2px; left:2px; transition:left .15s; }
+  .switch input:checked + .track { background:var(--green); border-color:var(--green); }
+  .switch input:checked + .track::after { left:24px; background:#fff; }
+  .switch input:disabled + .track { opacity:.5; cursor:default; }
+  /* 批量工具栏 */
+  .batch-bar { border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:12px; background:var(--elev); }
+  .batch-bar .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .batch-bar .row + .row { margin-top:9px; }
+  .batch-bar input[type="number"] { width:104px; }
+  .batch-count { font-weight:800; }
+  /* 用户详情：统计 / 时间线 / 会话 / IP 哈希 */
+  .stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(104px,1fr)); gap:8px; margin:6px 0 4px; }
+  .stat-grid .card { padding:10px 12px; }
+  .stat-grid .card .v { font-size:18px; }
+  .detail-h { font-size:13.5px; margin:16px 0 7px; }
+  .timeline { border-left:2px solid var(--line); margin-left:7px; padding-left:16px; }
+  .tl-item { position:relative; padding:4px 0 9px; }
+  .tl-item::before { content:""; position:absolute; left:-21.5px; top:9px; width:9px; height:9px;
+    border-radius:50%; background:var(--green-bright); box-shadow:0 0 0 3px var(--panel); }
+  .tl-item.bad::before { background:var(--red); }
+  .tl-item.warn::before { background:var(--amber); }
+  .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.5px; word-break:break-all; }
+  .kv-row { display:flex; gap:10px; flex-wrap:wrap; padding:6px 0; border-bottom:1px solid var(--row-line); }
+  .kv-row .grow { flex:1; min-width:180px; }
+  /* 风险加分原因 chips */
+  .reason-chip { display:inline-block; padding:2px 8px; margin:2px 4px 2px 0; border-radius:999px;
+    font-size:11.5px; background:rgba(210,153,34,.15); color:var(--alert-text); }
+  .reason-chip b { font-variant-numeric:tabular-nums; }
+  /* 算法模拟表单 */
+  .sim-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(168px,1fr)); gap:10px; margin:8px 0; }
+  .sim-form label { font-size:12.5px; color:var(--dim); display:block; }
+  .sim-form input { width:100%; margin-top:4px; }
+  .delta-up { color:var(--amber); font-weight:700; }
+  .delta-down { color:var(--green-bright); font-weight:700; }
+  /* 数据分析（算法页）：漏斗 / 热力 / 分层 */
+  .funnel-row { display:grid; grid-template-columns:82px 1fr auto; gap:10px;
+    align-items:center; padding:6px 0; border-bottom:1px solid var(--row-line); }
+  .funnel-row:last-child { border-bottom:0; }
+  .funnel-label { font-size:13px; font-weight:700; }
+  .funnel-track { height:20px; border-radius:6px; background:var(--elev);
+    border:1px solid var(--row-line); overflow:hidden; }
+  .funnel-fill { height:100%; border-radius:5px; min-width:0; }
+  .funnel-meta { font-size:12px; color:var(--dim); text-align:right;
+    font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .funnel-meta b { color:var(--text); font-size:14px; }
+  .funnel-note { grid-column:2 / -1; font-size:11.5px; color:var(--dim); margin-top:-3px; }
+  @media (max-width:520px) {
+    .funnel-row { grid-template-columns:64px 1fr; }
+    .funnel-meta { grid-column:2; text-align:left; }
+  }
+  .heat-grid { display:grid; grid-template-columns:repeat(12,1fr); gap:5px; }
+  .heat-cell { border:1px solid var(--row-line); border-radius:8px; padding:7px 2px 6px;
+    text-align:center; font-variant-numeric:tabular-nums; }
+  .heat-cell .hh { font-size:11px; font-weight:700; }
+  .heat-cell .hc { font-size:11px; opacity:.85; margin-top:1px; }
+  .heat-cell.peak { outline:2px solid var(--amber); outline-offset:-2px; }
+  @media (max-width:520px) { .heat-grid { grid-template-columns:repeat(6,1fr); } }
+  .seg-bar { display:flex; height:20px; border-radius:7px; overflow:hidden;
+    border:1px solid var(--row-line); background:var(--elev); margin:12px 0 4px; }
+  .seg-bar i { display:block; height:100%; min-width:0; }
+  .da-stats { display:flex; gap:18px; flex-wrap:wrap; margin-bottom:8px; }
+  .da-stats .k { color:var(--dim); font-size:12px; }
+  .da-stats .v { font-size:20px; font-weight:800; font-variant-numeric:tabular-nums; }
 </style>
 </head>
 <body>
@@ -219,6 +320,7 @@
         <span><span class="t">哨兵 Sentinel</span><br><span class="d">ykx-chess 管理后台</span></span></div>
       <div class="nav-title">管理</div>
       <button class="nav-item active" data-nav="overview">▦<span class="nav-label">数据大屏</span></button>
+      <button class="nav-item" data-nav="realtime">📡<span class="nav-label">实时大屏</span></button>
       <button class="nav-item" data-nav="users">👥<span class="nav-label">用户</span><span class="cnt" id="navUserCnt"></span></button>
       <button class="nav-item" data-nav="rooms">♟<span class="nav-label">联机房间</span><span class="cnt" id="navRoomCnt"></span></button>
       <button class="nav-item" data-nav="messages">💬<span class="nav-label">聊天审查</span></button>
@@ -233,6 +335,24 @@
       <button class="nav-item" data-nav="system">⚙<span class="nav-label">系统工具</span></button>
     </nav>
     <div class="content">
+    <div class="panel" data-section="realtime">
+      <h2>实时大屏</h2>
+      <div class="toolbar">
+        <button class="primary" id="rtRefresh">立即刷新</button>
+        <span class="dim">每 30 秒自动刷新（仅停留在本页且页面可见时）</span>
+        <span class="dim" id="rtUpdated">尚未加载</span>
+      </div>
+      <div class="rt-cards" id="rtCards"><span class="dim">加载中…</span></div>
+      <div class="alerts-box">
+        <label class="switch" aria-label="实时告警开关">
+          <input type="checkbox" class="alerts-toggle" disabled /><span class="track"></span>
+        </label>
+        <div style="flex:1;min-width:220px">
+          <div style="font-weight:700;font-size:13.5px">实时告警 <span class="dim alerts-state">读取中…</span></div>
+          <div class="dim" style="margin-top:3px;line-height:1.6">开启后，新注册、用户举报、异常标记出现时，哨兵会给开发者发站内通知，并向已开启推送的设备发推送（顶栏「开启推送」先在本机订阅）。关闭后不再发送，数据大屏照常更新。</div>
+        </div>
+      </div>
+    </div>
     <div class="panel" data-section="overview">
       <h2>哨兵数据大屏</h2>
       <div class="toolbar">
@@ -307,7 +427,7 @@
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <span id="maintenanceState" style="font-weight:600">读取中…</span>
         <input type="text" id="maintenanceMessage" placeholder="维护说明（可选，如：今晚升级）" style="flex:1;min-width:180px" />
-        <button class="danger" id="maintenanceOn">开启维护</button>
+        <button class="danger-solid" id="maintenanceOn">开启维护</button>
         <button id="maintenanceOff">关闭维护</button>
       </div>
       <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
@@ -321,7 +441,7 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <label style="font-size:13px">开始 <input type="datetime-local" id="schedStart" /></label>
           <label style="font-size:13px">结束 <input type="datetime-local" id="schedEnd" /></label>
-          <button id="schedSave">保存定时</button>
+          <button class="primary" id="schedSave">保存定时</button>
           <button id="schedClear">取消定时</button>
         </div>
         <div id="schedInfo" class="dim" style="font-size:13px;margin-top:8px"></div>
@@ -343,10 +463,26 @@
         <button class="chip" data-user-filter="developer">开发者</button>
         <button class="chip" data-user-filter="banned">已封禁</button>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-        <input type="text" id="batchTitle" placeholder="批量通知标题" style="flex:1;min-width:150px" />
-        <input type="text" id="batchBody" placeholder="内容（可选）" style="flex:2;min-width:180px" />
-        <button class="primary" id="batchSend">发送给勾选用户</button>
+      <div class="batch-bar" id="batchBar">
+        <div class="row">
+          <span>已勾选 <span class="batch-count" id="batchCount">0</span> 人</span>
+          <button id="batchSelectVisible">全选当前列表</button>
+          <button id="batchClear">清空勾选</button>
+          <span class="dim">批量操作都要输入确认文字防误触；勾选只对当前筛选列表生效</span>
+        </div>
+        <div class="row">
+          <label class="dim">天数（会员/封禁，0=永久）<input type="number" id="batchDays" min="0" value="30" /></label>
+          <label class="dim">禁言分钟（0=永久）<input type="number" id="batchMinutes" min="0" value="1440" /></label>
+          <input type="text" id="batchTitle" placeholder="批量通知标题" style="flex:1;min-width:150px" />
+          <input type="text" id="batchBody" placeholder="通知内容（可选）" style="flex:2;min-width:170px" />
+        </div>
+        <div class="row">
+          <button class="primary" data-batch-action="member">批量发会员</button>
+          <button class="primary" data-batch-action="notify">批量发通知</button>
+          <button class="danger" data-batch-action="mute">批量禁言</button>
+          <button class="danger-solid" data-batch-action="ban">批量封禁</button>
+          <span class="dim" id="batchResult"></span>
+        </div>
       </div>
       <div class="editor" id="permEditor" hidden>
         <h3 id="permTitle">权限管理</h3>
@@ -362,7 +498,7 @@
         </div>
       </div>
       <div class="scroll"><table>
-        <thead><tr><th>ID</th><th>UID</th><th>用户名</th><th>昵称</th><th>角色</th><th>会员</th><th>ELO</th><th>信誉</th><th>状态</th><th>今日建房</th><th>注册时间</th><th>云端数据</th><th>会话</th><th>操作</th></tr></thead>
+        <thead><tr><th><label title="全选当前列表"><input type="checkbox" id="userCheckAll" /> ID</label></th><th>UID</th><th>用户名</th><th>昵称</th><th>角色</th><th>会员</th><th>ELO</th><th>信誉</th><th>状态</th><th>今日建房</th><th>注册时间</th><th>云端数据</th><th>会话</th><th>操作</th></tr></thead>
         <tbody id="usersBody"></tbody>
       </table></div>
     </div>
@@ -484,10 +620,48 @@
         <thead><tr><th>规则</th><th>命中</th><th>待审</th><th>已确认</th><th>已忽略</th><th>确认率</th><th>误报率</th><th>平均扣分</th><th>AI 评审</th><th>AI 一致率</th></tr></thead>
         <tbody id="algoRulesBody"><tr><td colspan="10" class="dim">加载中…</td></tr></tbody>
       </table></div>
+      <h3 style="font-size:14px;margin-top:20px">阈值模拟（只试算，不改线上规则）</h3>
+      <p class="dim" style="font-size:12.5px;margin:0">改下面的阈值点「运行模拟」，对比当前规则与模拟规则的命中情况，再决定要不要调。后端若返回当前阈值会自动填入；否则为表单初始值。</p>
+      <div class="sim-form">
+        <label>短局步数上限 shortGamePlies<input type="number" id="simShortGamePlies" min="0" value="10" /></label>
+        <label>同对手对局数 sameOpponentGames<input type="number" id="simSameOpponentGames" min="0" value="5" /></label>
+        <label>批量注册个数 bulkRegisterCount<input type="number" id="simBulkRegisterCount" min="0" value="3" /></label>
+        <label>批量注册窗口（分钟）bulkRegisterWindowMin<input type="number" id="simBulkRegisterWindowMin" min="0" value="60" /></label>
+        <label>私信上限（条/小时）dmPerHour<input type="number" id="simDmPerHour" min="0" value="30" /></label>
+      </div>
+      <div class="actions">
+        <button class="primary" id="simRun">运行模拟</button>
+        <span class="dim" id="simState"></span>
+      </div>
+      <div id="simResult" style="margin-top:10px"></div>
+      <h3 style="font-size:14px;margin-top:20px">误报案例（已忽略的标记）</h3>
+      <div id="falsePosBox"><span class="dim">加载中…</span></div>
       <div class="chart-grid" style="margin-top:16px">
         <div class="panel"><h2>风险分分布</h2><div class="chart-box" id="algoRiskDist"></div></div>
         <div class="panel"><h2>AI 一致率趋势（按评审日）</h2><div class="chart-box" id="algoAiTrend"></div>
           <div class="legend"><span id="algoAiNote"></span></div></div>
+      </div>
+      <h3 style="font-size:14px;margin-top:22px">数据分析</h3>
+      <p class="dim" style="font-size:12.5px;margin:0 0 12px">来自分析接口，随数据大屏的分析范围刷新；各区块口径见其下方说明，样本少时仅供参考。</p>
+      <div class="chart-grid">
+        <div class="panel"><h2>转化漏斗</h2>
+          <div class="chart-box" id="daFunnel"><span class="dim">加载中…</span></div>
+          <div class="legend"><span id="daFunnelNote"></span></div></div>
+        <div class="panel"><h2>留存曲线（D1 / D3 / D7 / D14 / D30）</h2>
+          <div class="chart-box" id="daRetention"><span class="dim">加载中…</span></div>
+          <div class="legend"><span id="daRetentionNote"></span></div></div>
+        <div class="panel"><h2>活跃时段热力（北京时间 0–23 时）</h2>
+          <div class="chart-box" id="daHeat"><span class="dim">加载中…</span></div>
+          <div class="legend"><span id="daHeatNote"></span></div></div>
+        <div class="panel"><h2>ELO 正态拟合（实际 vs 期望）</h2>
+          <div class="chart-box" id="daEloFit"><span class="dim">加载中…</span></div>
+          <div class="legend" id="daEloNote"></div></div>
+        <div class="panel"><h2>增长预测（未来 7 天累计用户）</h2>
+          <div class="chart-box" id="daForecast"><span class="dim">加载中…</span></div>
+          <div class="legend"><span id="daForecastNote"></span></div></div>
+        <div class="panel"><h2>用户分层</h2>
+          <div class="chart-box" id="daSegments"><span class="dim">加载中…</span></div>
+          <div class="legend"><span id="daSegmentsNote"></span></div></div>
       </div>
     </div>
     <div class="panel" data-section="logs">
@@ -499,6 +673,16 @@
     </div>
     <div class="panel" data-section="system">
       <h2>系统工具</h2>
+      <div style="font-weight:600;font-size:13px;margin-bottom:8px">实时告警</div>
+      <div class="alerts-box" style="margin:0 0 16px">
+        <label class="switch" aria-label="实时告警开关">
+          <input type="checkbox" class="alerts-toggle" disabled /><span class="track"></span>
+        </label>
+        <div style="flex:1;min-width:220px">
+          <div style="font-weight:700;font-size:13.5px">新注册 / 举报 / 异常通知+推送 <span class="dim alerts-state">读取中…</span></div>
+          <div class="dim" style="margin-top:3px;line-height:1.6">开启后，新注册、用户举报、异常标记出现时，哨兵会给开发者发站内通知，并向已开启推送的设备发推送（顶栏「开启推送」先在本机订阅）。关闭后不再发送，数据大屏照常更新。与「实时大屏」页的开关是同一个设置。</div>
+        </div>
+      </div>
       <div style="font-weight:600;font-size:13px;margin-bottom:8px">外观与缩放（本机保存）</div>
       <div class="actions" style="margin-bottom:16px">
         <label style="font-size:13px"><input type="checkbox" id="themeLight" /> 浅色模式</label>
@@ -510,7 +694,7 @@
         <input type="text" id="bcBody" placeholder="通知内容（可选）" style="flex:2;min-width:200px" />
         <button class="primary" id="bcSend">发送给所有用户</button>
       </div>
-      <div style="font-size:12px;color:var(--dim);margin:-8px 0 16px">批量发送在「用户」页顶部；单人发送：用户行「发通知」按钮。</div>
+      <div style="font-size:12px;color:var(--dim);margin:-8px 0 16px">批量操作（发会员/通知/禁言/封禁）在「用户」页顶部工具栏；单人发送：用户行「通知」按钮。</div>
       <div style="font-weight:600;font-size:13px;margin-bottom:8px">发布公告</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
         <select id="annKind">
@@ -527,10 +711,10 @@
       <div id="annList" style="margin-bottom:16px"></div>
       <div style="font-weight:600;font-size:13px;margin-bottom:8px">数据清理</div>
       <div class="actions" style="margin-bottom:16px">
-        <button data-cleanup="sessions">清理过期会话</button>
-        <button data-cleanup="rooms">清理 30 天前已结束房间</button>
-        <button data-cleanup="messages">清理 90 天前聊天</button>
-        <button data-cleanup="ip_events">清理限流记录</button>
+        <button class="danger" data-cleanup="sessions">清理过期会话</button>
+        <button class="danger" data-cleanup="rooms">清理 30 天前已结束房间</button>
+        <button class="danger" data-cleanup="messages">清理 90 天前聊天</button>
+        <button class="danger" data-cleanup="ip_events">清理限流记录</button>
       </div>
       <div style="font-weight:600;font-size:13px;margin-bottom:8px">数据导出</div>
       <div class="actions">
@@ -549,8 +733,9 @@
     </div>
    </div>
   </section>
+<div id="userMenu" class="user-menu" hidden></div>
 <div id="detailModal" hidden style="position:fixed;inset:0;background:rgba(10,16,28,.5);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px">
-  <div class="modal-card" style="max-width:640px;max-height:86vh">
+  <div class="modal-card" style="max-width:780px;max-height:88vh">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <h3 id="detailTitle" style="margin:0;font-size:15px">用户详情</h3>
       <button id="detailClose">关闭</button>
@@ -634,6 +819,7 @@ function showLogin(msg) {
   $("autoBtn").hidden = true;
   $("logoutBtn").hidden = true;
   $("pushBtn").hidden = true;
+  closeUserMenu();
   if (autoTimer) { clearInterval(autoTimer); autoTimer = null; $("autoBtn").textContent = "自动刷新：关"; }
   $("who").textContent = "未登录";
   if (msg) $("loginErr").textContent = msg;
@@ -657,6 +843,8 @@ function renderUsers() {
   });
   $("usersBody").innerHTML = list.map(userRow).join("") ||
     '<tr><td colspan="14" class="dim">没有符合条件的用户</td></tr>';
+  closeUserMenu();
+  updateBatchBar();
   bindActions();
 }
 function renderRooms() {
@@ -702,30 +890,10 @@ function userRow(u) {
         "<td>" + fmtTime(u.created_at) + "</td>" +
         "<td>" + (u.data_version == null ? "无" : "v" + u.data_version + " · " + (u.data_bytes || 0) + " B") + "</td>" +
         "<td>" + u.sessions + "</td>" +
-        '<td><div class="actions">' +
+        '<td><div class="actions" style="flex-wrap:nowrap">' +
         '<button data-detail="' + u.id + '" data-name="' + esc(u.username) + '">详情</button>' +
-        '<button data-perm="' + u.id + '">权限</button>' +
-        (u.member_application === "pending" && !u.member
-          ? '<button data-member-approve="' + u.id + '">批准会员</button><button data-member-reject="' + u.id + '">拒绝申请</button>'
-          : u.member
-            ? '<button data-member-grant="' + u.id + '">续会员</button><button data-member-remove="' + u.id + '">取消会员</button>'
-            : '<button data-member-grant="' + u.id + '">开通会员</button>') +
-        (u.chat_muted
-          ? '<button data-unmute="' + u.id + '">解除禁言</button>'
-          : '<button data-mute="' + u.id + '">禁言</button>') +
-        '<button data-notify="' + u.id + '" data-name="' + esc(u.username) + '">发通知</button>' +
-        (dev ? "" :
-          '<button data-credit="' + u.id + '" data-name="' + esc(u.username) + '">调信誉</button>' +
-          '<button data-warn="' + u.id + '" data-name="' + esc(u.username) + '">警告</button>') +
-        '<button data-role="' + u.id + '" data-next="' + (dev ? "user" : "developer") + '">' + (dev ? "取消开发者" : "设为开发者") + "</button>" +
-        (u.banned
-          ? '<button data-unban="' + u.id + '">解封</button>'
-          : '<button class="danger" data-ban="' + u.id + '" data-name="' + esc(u.username) + '">封禁</button>' +
-            '<button class="danger" data-major-ban="' + u.id + '" data-name="' + esc(u.username) + '">重大封禁</button>') +
-        '<button data-reset="' + u.id + '">重置密码</button>' +
-        '<button data-force-logout="' + u.id + '">强制下线</button>' +
-        (locked ? '<button data-unlock="' + u.id + '">解除锁定</button>' : "") +
-        '<button class="danger" data-del-user="' + u.id + '" data-name="' + esc(u.username) + '">删除</button>' +
+        '<button data-notify="' + u.id + '" data-name="' + esc(u.username) + '">通知</button>' +
+        '<button data-menu="' + u.id + '" aria-haspopup="true">操作 ▾</button>' +
         "</div></td></tr>";
 }
 function refresh() {
@@ -816,6 +984,8 @@ function refresh() {
         kpi("封禁账号", sm.banned, "开发者 " + sm.developers, sm.banned ? "bad" : "");
     }
     $("updatedAt").textContent = "更新于 " + fmtTime(Date.now());
+    loadAlerts();
+    if (currentSection === "realtime") loadRealtime();
     renderUsers();
     renderRooms();
     $("messagesBody").innerHTML = (messages.messages || []).map(function (m) {
@@ -859,7 +1029,275 @@ function confirmDanger(word, msg) {
   var typed = prompt(msg + "\n\n防误触：请输入「" + word + "」确认执行：");
   return typed !== null && typed.trim() === word;
 }
+
+/* ---- 用户行「操作 ▾」下拉菜单 ---- */
+var menuOpenFor = null;
+function closeUserMenu() {
+  var m = $("userMenu");
+  if (m) m.hidden = true;
+  menuOpenFor = null;
+}
+function userMenuHtml(u) {
+  var dev = u.role === "developer";
+  var locked = u.locked_until && u.locked_until > Date.now();
+  var normal =
+    '<button data-perm="' + u.id + '">权限</button>' +
+    (u.member_application === "pending" && !u.member
+      ? '<button data-member-approve="' + u.id + '">批准会员</button>' +
+        '<button data-member-reject="' + u.id + '">拒绝会员申请</button>'
+      : u.member
+        ? '<button data-member-grant="' + u.id + '">续会员</button>' +
+          '<button data-member-remove="' + u.id + '">取消会员</button>'
+        : '<button data-member-grant="' + u.id + '">开通会员</button>') +
+    (u.chat_muted
+      ? '<button data-unmute="' + u.id + '">解除禁言</button>'
+      : '<button data-mute="' + u.id + '">禁言</button>') +
+    (dev ? "" :
+      '<button data-credit="' + u.id + '" data-name="' + esc(u.username) + '">调信誉</button>' +
+      '<button data-warn="' + u.id + '" data-name="' + esc(u.username) + '">警告（信誉 -5）</button>') +
+    '<button data-role="' + u.id + '" data-next="' + (dev ? "user" : "developer") + '">' +
+      (dev ? "取消开发者" : "设为开发者") + "</button>" +
+    (u.banned ? '<button data-unban="' + u.id + '">解封</button>' : "") +
+    (locked ? '<button data-unlock="' + u.id + '">解除登录锁定</button>' : "");
+  var danger =
+    '<button data-reset="' + u.id + '">重置密码</button>' +
+    '<button data-force-logout="' + u.id + '">强制下线</button>' +
+    (u.banned ? "" :
+      '<button data-ban="' + u.id + '" data-name="' + esc(u.username) + '">封禁</button>' +
+      '<button data-major-ban="' + u.id + '" data-name="' + esc(u.username) + '">重大封禁（清零+永久）</button>') +
+    '<button data-del-user="' + u.id + '" data-name="' + esc(u.username) + '">删除用户</button>';
+  return '<div class="menu-head">' + esc(u.nickname || "") + " @" + esc(u.username) + " · #" + u.id + "</div>" +
+    normal + '<div class="menu-danger-zone">' + danger + "</div>";
+}
+function toggleUserMenu(btn) {
+  var id = Number(btn.getAttribute("data-menu"));
+  var menu = $("userMenu");
+  if (menuOpenFor === id && !menu.hidden) { closeUserMenu(); return; }
+  var u = (window._users || []).find(function (x) { return x.id === id; });
+  if (!u) return;
+  menu.innerHTML = userMenuHtml(u);
+  menu.hidden = false;
+  menuOpenFor = id;
+  bindActions();
+  var r = btn.getBoundingClientRect();
+  var mw = menu.offsetWidth, mh = menu.offsetHeight;
+  var left = Math.max(8, Math.min(r.right - mw, window.innerWidth - mw - 8));
+  var top = r.bottom + 6;
+  if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 6);
+  menu.style.left = left + "px";
+  menu.style.top = top + "px";
+}
+/* 点菜单项先收起菜单（捕获阶段），再执行原有处理（含 prompt 防误触） */
+$("userMenu").addEventListener("click", function (e) {
+  if (e.target.closest && e.target.closest("button")) closeUserMenu();
+}, true);
+document.addEventListener("click", function (e) {
+  if (!menuOpenFor) return;
+  var t = e.target;
+  if (t.closest && (t.closest("#userMenu") || t.closest("[data-menu]"))) return;
+  closeUserMenu();
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") closeUserMenu();
+});
+window.addEventListener("scroll", function (e) {
+  if (e.target && e.target.id === "userMenu") return; /* 菜单内部滚动不关 */
+  closeUserMenu();
+}, true);
+window.addEventListener("resize", function () { closeUserMenu(); });
+
+/* ---- 字段容错小工具（后端新接口并行开发，字段名做多路兜底） ---- */
+function pick(obj) {
+  if (!obj) return null;
+  for (var i = 1; i < arguments.length; i++) {
+    var v = obj[arguments[i]];
+    if (v !== undefined && v !== null) return v;
+  }
+  return null;
+}
+function numOr(v, fallback) {
+  var n = Number(v);
+  return v == null || isNaN(n) ? (fallback == null ? "—" : fallback) : n;
+}
+function fmtTimeSec(ms) {
+  if (!ms) return "—";
+  var d = new Date(ms);
+  function p(n) { return (n < 10 ? "0" : "") + n; }
+  return fmtTime(ms) + ":" + p(d.getSeconds());
+}
+
+/* ---- 实时大屏 ---- */
+var currentSection = "overview";
+function rtCard(k, v, sub, cls, hero) {
+  return '<div class="rt-card' + (cls ? " " + cls : "") + (hero ? " hero" : "") +
+    '"><div class="k">' + k + '</div><div class="v">' + v +
+    '</div><div class="s">' + (sub || "") + "</div></div>";
+}
+function loadRealtime() {
+  if (!token) return;
+  api("/api/admin/realtime").then(function (d) {
+    var box = $("rtCards");
+    if (!d || d.ok === false) {
+      box.innerHTML = '<span class="dim">实时接口加载失败' +
+        (d && d.error ? "：" + esc(d.error) : "（后端可能未更新）") + "</span>";
+      $("rtUpdated").textContent = "最后尝试 " + fmtTimeSec(Date.now());
+      return;
+    }
+    var today = d.today || {}, hour = d.lastHour || d.last_hour || {};
+    var pendingFlags = numOr(pick(today, "pendingFlags", "pending_flags"), 0);
+    var reports = numOr(pick(today, "reports", "openReports", "open_reports"), 0);
+    box.innerHTML =
+      rtCard("● 当前在线", numOr(pick(d, "online", "onlineNow", "online_now"), 0),
+        "最近一小时私信 " + numOr(pick(hour, "dms"), 0) + " 条", "good", true) +
+      rtCard("活跃房间", numOr(pick(d, "activeRooms", "active_rooms"), 0),
+        "等待中 " + numOr(pick(d, "waitingRooms", "waiting_rooms"), 0) + " 间") +
+      rtCard("等待中房间", numOr(pick(d, "waitingRooms", "waiting_rooms"), 0), "还没凑齐对手") +
+      rtCard("今日新注册", numOr(pick(today, "registrations", "newUsers", "new_users"), 0), "北京时间今日") +
+      rtCard("今日对局", numOr(pick(today, "games", "rooms"), 0), "新建房间口径") +
+      rtCard("今日举报", reports, reports ? "去「举报处理」看" : "暂无新举报", reports ? "warn" : "") +
+      rtCard("待审异常标记", pendingFlags, pendingFlags ? "去「信誉与异常」处理" : "全部处理完",
+        pendingFlags ? "warn" : "good") +
+      rtCard("近一小时私信", numOr(pick(hour, "dms"), 0), "DM 条数") +
+      rtCard("近一小时消息", numOr(pick(hour, "messages", "chatMessages"), 0), "房间聊天条数");
+    var st = pick(d, "serverTime", "server_time");
+    $("rtUpdated").textContent = "最后更新 " + fmtTimeSec(Date.now()) +
+      (st ? " · 服务器时间 " + fmtTimeSec(typeof st === "number" ? st : Date.parse(st)) : "") +
+      " · 每 30 秒自动刷新";
+  }).catch(function () {
+    $("rtUpdated").textContent = "刷新失败（连不上服务器）· " + fmtTimeSec(Date.now());
+  });
+}
+$("rtRefresh").addEventListener("click", loadRealtime);
+/* 30s 自动刷新：仅实时页签激活且页面可见、已登录时 */
+setInterval(function () {
+  if (currentSection === "realtime" && !document.hidden && token && !$("dash").hidden) loadRealtime();
+}, 30000);
+
+/* ---- 实时告警开关（实时大屏 + 系统工具共用同一设置） ---- */
+function renderAlerts(enabled, note) {
+  document.querySelectorAll(".alerts-toggle").forEach(function (c) {
+    c.disabled = enabled == null;
+    if (enabled != null) c.checked = Boolean(enabled);
+  });
+  document.querySelectorAll(".alerts-state").forEach(function (el) {
+    el.textContent = note || (enabled ? "· 已开启" : "· 已关闭");
+  });
+}
+function loadAlerts() {
+  if (!token) return;
+  api("/api/admin/alerts").then(function (d) {
+    if (!d || d.ok === false) { renderAlerts(null, "· 读取失败（后端可能未更新）"); return; }
+    var en = pick(d, "enabled");
+    if (en == null && d.alerts) en = pick(d.alerts, "enabled");
+    renderAlerts(en == null ? false : en);
+  }).catch(function () { renderAlerts(null, "· 读取失败（连不上服务器）"); });
+}
+document.querySelectorAll(".alerts-toggle").forEach(function (c) {
+  c.addEventListener("change", function () {
+    var want = c.checked;
+    renderAlerts(want, "· 保存中…");
+    document.querySelectorAll(".alerts-toggle").forEach(function (x) { x.disabled = true; });
+    api("/api/admin/alerts", "POST", { enabled: want }).then(function (d) {
+      if (!d || d.ok === false) {
+        renderAlerts(!want, "· 保存失败" + (d && d.error ? "：" + d.error : ""));
+        document.querySelectorAll(".alerts-toggle").forEach(function (x) { x.disabled = false; });
+        alert((d && d.error) || "告警开关保存失败");
+        return;
+      }
+      var en = pick(d, "enabled");
+      if (en == null && d.alerts) en = pick(d.alerts, "enabled");
+      renderAlerts(en == null ? want : en);
+    }).catch(function () {
+      renderAlerts(!want, "· 保存失败（连不上服务器）");
+      document.querySelectorAll(".alerts-toggle").forEach(function (x) { x.disabled = false; });
+    });
+  });
+});
+
+/* ---- 用户批量操作 ---- */
+function checkedUserIds() {
+  return Array.from(document.querySelectorAll(".user-check:checked"))
+    .map(function (c) { return Number(c.value); });
+}
+function updateBatchBar() {
+  var ids = checkedUserIds();
+  if ($("batchCount")) $("batchCount").textContent = ids.length;
+  var all = document.querySelectorAll(".user-check");
+  var box = $("userCheckAll");
+  if (box) {
+    box.checked = all.length > 0 && ids.length === all.length;
+    box.indeterminate = ids.length > 0 && ids.length < all.length;
+  }
+}
+document.addEventListener("change", function (e) {
+  if (e.target.id === "userCheckAll") {
+    document.querySelectorAll(".user-check").forEach(function (c) {
+      c.checked = e.target.checked;
+    });
+    updateBatchBar();
+  } else if (e.target.classList && e.target.classList.contains("user-check")) {
+    updateBatchBar();
+  }
+});
+$("batchSelectVisible").addEventListener("click", function () {
+  document.querySelectorAll(".user-check").forEach(function (c) { c.checked = true; });
+  updateBatchBar();
+});
+$("batchClear").addEventListener("click", function () {
+  document.querySelectorAll(".user-check").forEach(function (c) { c.checked = false; });
+  updateBatchBar();
+});
+document.querySelectorAll("[data-batch-action]").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    var action = btn.getAttribute("data-batch-action");
+    var ids = checkedUserIds();
+    if (!ids.length) { alert("先勾选用户"); return; }
+    var days = Math.max(0, Number($("batchDays").value) || 0);
+    var minutes = Math.max(0, Number($("batchMinutes").value) || 0);
+    var title = $("batchTitle").value.trim();
+    var body = $("batchBody").value.trim();
+    var labels = { member: "发会员", notify: "发通知", mute: "禁言", ban: "封禁" };
+    var detail = {
+      member: "给 " + ids.length + " 人发会员 " + (days ? days + " 天" : "（永久）"),
+      notify: "给 " + ids.length + " 人发通知「" + title + "」",
+      mute: "禁言 " + ids.length + " 人 " + (minutes ? minutes + " 分钟" : "（永久）"),
+      ban: "封禁 " + ids.length + " 人 " + (days ? days + " 天" : "（永久）") + "，封禁后立即下线且无法登录"
+    }[action];
+    if (action === "notify" && !title) { alert("先填通知标题"); return; }
+    var names = ids.slice(0, 5).map(function (id) {
+      var u = (window._users || []).find(function (x) { return x.id === id; });
+      return u ? "@" + u.username : "#" + id;
+    }).join("、") + (ids.length > 5 ? " 等" : "");
+    if (!confirmDanger(labels[action],
+      "批量" + labels[action] + "：" + detail + "。\n对象：" + names)) return;
+    btn.disabled = true;
+    $("batchResult").textContent = "执行中…";
+    api("/api/admin/users/batch", "POST", {
+      ids: ids, action: action, days: days, title: title, body: body, minutes: minutes
+    }).then(function (d) {
+      btn.disabled = false;
+      if (!d || d.ok === false) {
+        $("batchResult").textContent = "失败：" + ((d && d.error) || "后端可能未更新");
+        alert((d && d.error) || "批量操作失败（后端可能未更新）");
+        return;
+      }
+      var done = pick(d, "affected", "updated", "sent", "count", "done");
+      var failed = pick(d, "failed", "skipped");
+      $("batchResult").textContent = "批量" + labels[action] + "完成" +
+        (done != null ? "，成功 " + done + " 人" : "") +
+        (failed ? "，跳过/失败 " + (Array.isArray(failed) ? failed.length : failed) : "") +
+        " · " + fmtTimeSec(Date.now());
+      refresh();
+    }).catch(function () {
+      btn.disabled = false;
+      $("batchResult").textContent = "失败：连不上服务器";
+    });
+  });
+});
 function bindActions() {
+  document.querySelectorAll("[data-menu]").forEach(function (btn) {
+    btn.onclick = function () { toggleUserMenu(btn); };
+  });
   document.querySelectorAll("[data-perm]").forEach(function (btn) {
     btn.onclick = function () {
       var u = (window._users || []).find(function (x) { return x.id === Number(btn.getAttribute("data-perm")); });
@@ -1145,6 +1583,8 @@ $("schedClear").addEventListener("click", function () {
     .then(function (d) { if (d.ok) refresh(); else alert(d.error || "失败"); });
 });
 function showSection(name) {
+  currentSection = name;
+  closeUserMenu();
   document.querySelectorAll("[data-nav]").forEach(function (b) {
     b.classList.toggle("active", b.getAttribute("data-nav") === name);
   });
@@ -1153,6 +1593,10 @@ function showSection(name) {
     if (el.id === "pendingAlert") { el.style.display = show && el.textContent ? "" : "none"; }
     else { el.hidden = !show; }
   });
+  if (token && !$("dash").hidden) {
+    if (name === "realtime") { loadRealtime(); loadAlerts(); }
+    if (name === "system") loadAlerts();
+  }
 }
 document.querySelectorAll("[data-nav]").forEach(function (b) {
   b.addEventListener("click", function () { showSection(b.getAttribute("data-nav")); });
@@ -1192,15 +1636,6 @@ $("bcSend").addEventListener("click", function () {
   if (!title) { alert("先填通知标题"); return; }
   if (!confirmDanger("发送", "把这条通知发给所有用户？")) return;
   api("/api/admin/broadcast", "POST", { title: title, body: $("bcBody").value.trim() })
-    .then(function (d) { alert(d.ok ? "已发送给 " + d.sent + " 个用户" : (d.error || "失败")); });
-});
-$("batchSend").addEventListener("click", function () {
-  var title = $("batchTitle").value.trim();
-  if (!title) { alert("先填通知标题"); return; }
-  var ids = Array.from(document.querySelectorAll(".user-check:checked")).map(function (c) { return Number(c.value); });
-  if (!ids.length) { alert("先勾选用户"); return; }
-  if (!confirm("把这条通知发给勾选的 " + ids.length + " 个用户？")) return;
-  api("/api/admin/notify", "POST", { userIds: ids, title: title, body: $("batchBody").value.trim() })
     .then(function (d) { alert(d.ok ? "已发送给 " + d.sent + " 个用户" : (d.error || "失败")); });
 });
 document.querySelectorAll("[data-cleanup]").forEach(function (b) {
@@ -1361,13 +1796,312 @@ function svgDonut(value, total, centerLabel) {
     value + '</text><text x="80" y="96" font-size="11" fill="var(--chart-dim)" text-anchor="middle">' +
     centerLabel + "</text></svg>";
 }
+/* ---- 数据分析（算法页）：漏斗/留存/热力/ELO拟合/预测/分层 ----
+   字段来自 GET /api/admin/analytics 新增项；全部容错：缺失/null/类型不对
+   只在对应区块显示占位，绝不抛错拖垮整页刷新。比率口径为百分数（如 42.5 = 42.5%）。 */
+function daNum(v) {
+  if (v == null || v === "") return null;
+  var n = Number(v);
+  return isNaN(n) ? null : n;
+}
+function daPct(v) {
+  var n = daNum(v);
+  return n == null ? "—" : (Math.round(n * 10) / 10) + "%";
+}
+function daFmt(v, dec) {
+  var n = daNum(v);
+  if (n == null) return "—";
+  return dec == null ? String(n) : n.toFixed(dec).replace(/\.?0+$/, "");
+}
+function daNoteText(v, fallback) {
+  if (typeof v === "string" && v) return v;
+  if (Array.isArray(v) && v.length) return v.map(String).join("；");
+  if (v && typeof v === "object") {
+    var parts = Object.keys(v).map(function (k) { return k + "：" + v[k]; });
+    if (parts.length) return parts.join("；");
+  }
+  return fallback || "";
+}
+function daSet(id, html) { var el = $(id); if (el) el.innerHTML = html; }
+function daSetText(id, text) { var el = $(id); if (el) el.textContent = text || ""; }
+var DA_EMPTY = '<span class="dim">暂无数据（后端可能未更新）</span>';
+
+function renderDaFunnel(funnel) {
+  var steps = funnel && Array.isArray(funnel.steps) ? funnel.steps : [];
+  if (!steps.length) { daSet("daFunnel", DA_EMPTY); daSetText("daFunnelNote", ""); return; }
+  var max = 1;
+  steps.forEach(function (st) {
+    var c = daNum(st && st.count);
+    if (c != null) max = Math.max(max, c);
+  });
+  var colors = ["#8b949e", "#388bfd", "#2ea043", "#8957e5", "#d29922", "#f85149"];
+  daSet("daFunnel", steps.map(function (st, i) {
+    st = st || {};
+    var c = daNum(st.count);
+    var w = c == null || c <= 0 ? 0 : Math.max(2, c / max * 100);
+    return '<div class="funnel-row"><div class="funnel-label">' +
+      esc(st.label || st.key || ("步骤 " + (i + 1))) + "</div>" +
+      '<div class="funnel-track"><div class="funnel-fill" style="width:' + w.toFixed(1) +
+      "%;background:" + colors[i % colors.length] + '"></div></div>' +
+      '<div class="funnel-meta"><b>' + (c == null ? "—" : c) + "</b> 人" +
+      "<br>上一步 " + daPct(st.rateFromPrev) + " · 首步 " + daPct(st.rateFromFirst) + "</div>" +
+      (st.note ? '<div class="funnel-note">' + esc(st.note) + "</div>" : "") + "</div>";
+  }).join(""));
+  daSetText("daFunnelNote", daNoteText(funnel.note, ""));
+}
+
+function renderDaRetention(curve) {
+  var pts = (Array.isArray(curve) ? curve : []).filter(function (x) {
+    return x && daNum(x.day) != null;
+  });
+  if (!pts.length) { daSet("daRetention", DA_EMPTY); daSetText("daRetentionNote", ""); return; }
+  var W = 640, H = 200, padL = 38, padB = 28, padT = 22;
+  var bw = (W - padL - 8) / pts.length;
+  function yOf(rate) { return padT + (H - padT - padB) * (1 - Math.min(100, Math.max(0, rate)) / 100); }
+  var svg = '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto" role="img">';
+  [0, 50, 100].forEach(function (f) {
+    var y = yOf(f);
+    svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - 8) + '" y2="' + y +
+      '" stroke="var(--chart-grid)" stroke-width="1"/>' +
+      '<text x="' + (padL - 5) + '" y="' + (y + 3) + '" font-size="9" fill="var(--chart-dim)" text-anchor="end">' +
+      f + "%</text>";
+  });
+  var linePts = [];
+  pts.forEach(function (x, i) {
+    var rate = daNum(x.rate), cx = padL + i * bw + bw / 2;
+    var h = rate == null ? 0 : (H - padT - padB) * Math.min(100, Math.max(0, rate)) / 100;
+    svg += '<rect x="' + (padL + i * bw + bw * 0.22) + '" y="' + (H - padB - h) +
+      '" width="' + (bw * 0.56) + '" height="' + Math.max(h, rate ? 2 : 0) +
+      '" rx="3" fill="#388bfd" opacity="0.45"><title>D' + x.day + " 留存 " + daPct(rate) +
+      "（" + daFmt(x.returned) + " / " + daFmt(x.eligible) + "）</title></rect>";
+    if (rate != null) linePts.push(cx.toFixed(1) + "," + yOf(rate).toFixed(1));
+    svg += '<text x="' + cx + '" y="' + (rate == null ? H - padB - 6 : yOf(rate) - 8) +
+      '" font-size="11" font-weight="700" fill="var(--chart-text)" text-anchor="middle">' +
+      daPct(rate) + "</text>" +
+      '<text x="' + cx + '" y="' + (H - 10) + '" font-size="10" fill="var(--chart-dim)" text-anchor="middle">D' +
+      esc(x.day) + "</text>";
+  });
+  if (linePts.length > 1)
+    svg += '<polyline points="' + linePts.join(" ") +
+      '" fill="none" stroke="#388bfd" stroke-width="2.5" stroke-linejoin="round"/>';
+  pts.forEach(function (x, i) {
+    var rate = daNum(x.rate);
+    if (rate == null) return;
+    svg += '<circle cx="' + (padL + i * bw + bw / 2) + '" cy="' + yOf(rate) +
+      '" r="3.5" fill="#388bfd"><title>D' + x.day + " 留存 " + daPct(rate) + "</title></circle>";
+  });
+  svg += "</svg>";
+  var rows = pts.map(function (x) {
+    return "D" + esc(x.day) + "：" + daFmt(x.returned) + " / " + daFmt(x.eligible) + " 人";
+  }).join(" · ");
+  daSet("daRetention", svg + '<div class="dim">' + rows + "</div>");
+  daSetText("daRetentionNote",
+    "口径：注册满 N 天的用户中，最后活跃不早于注册 + N 天的占比（会话口径，为下限）；纵轴固定 0–100%。");
+}
+
+function renderDaHeat(heat) {
+  var hours = heat && Array.isArray(heat.hours) ? heat.hours : null;
+  if (!hours) { daSet("daHeat", DA_EMPTY); daSetText("daHeatNote", ""); return; }
+  var byHour = {}, max = 0, total = 0;
+  hours.forEach(function (x) {
+    if (!x) return;
+    var h = daNum(x.hour), c = daNum(x.count) || 0;
+    if (h == null || h < 0 || h > 23) return;
+    byHour[h] = c; max = Math.max(max, c); total += c;
+  });
+  var peak = daNum(heat.peakHour);
+  var cells = "";
+  for (var h = 0; h < 24; h++) {
+    var c = byHour[h] || 0;
+    var alpha = max && c ? 0.14 + 0.82 * c / max : 0;
+    var fg = alpha > 0.58 ? "#fff" : "var(--text)";
+    cells += '<div class="heat-cell' + (peak === h && c ? " peak" : "") +
+      '" style="background:rgba(46,160,67,' + alpha.toFixed(2) + ");color:" + fg +
+      '" title="' + h + ':00 · ' + c + ' 次活跃事件"><div class="hh">' + h +
+      ' 时</div><div class="hc">' + c + "</div></div>";
+  }
+  daSet("daHeat", '<div class="heat-grid">' + cells + "</div>");
+  daSetText("daHeatNote",
+    (peak == null || !max ? "暂无活跃事件" : "峰值 " + peak + ":00") +
+    " · 共 " + total + " 次事件" +
+    (heat.note ? " · " + daNoteText(heat.note, "") : " · 北京时间 0–23 时活跃事件"));
+}
+
+function renderDaEloFit(fit) {
+  if (!fit || typeof fit !== "object") {
+    daSet("daEloFit", DA_EMPTY); daSet("daEloNote", ""); return;
+  }
+  var stats = '<div class="da-stats">' +
+    '<div><div class="k">均值 mean</div><div class="v">' + daFmt(fit.mean) + "</div></div>" +
+    '<div><div class="k">标准差 std</div><div class="v">' + daFmt(fit.std) + "</div></div>" +
+    '<div><div class="k">中位 median</div><div class="v">' + daFmt(fit.median) + "</div></div></div>";
+  var buckets = Array.isArray(fit.buckets) ? fit.buckets : [];
+  if (!buckets.length) {
+    daSet("daEloFit", stats + '<span class="dim">样本不足，暂无拟合分桶</span>');
+    daSetText("daEloNote", daNoteText(fit.note, ""));
+    return;
+  }
+  var W = 640, H = 200, padL = 34, padB = 30, padT = 18, max = 1;
+  buckets.forEach(function (b) {
+    max = Math.max(max, daNum(b && b.count) || 0, daNum(b && b.expected) || 0);
+  });
+  var bw = (W - padL - 8) / buckets.length;
+  function yOf(v) { return H - padB - (H - padT - padB) * v / max; }
+  var svg = '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto" role="img">';
+  [0, 0.5, 1].forEach(function (f) {
+    var y = padT + (H - padT - padB) * (1 - f);
+    svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - 8) + '" y2="' + y +
+      '" stroke="var(--chart-grid)" stroke-width="1"/>' +
+      '<text x="' + (padL - 5) + '" y="' + (y + 3) + '" font-size="9" fill="var(--chart-dim)" text-anchor="end">' +
+      daFmt(max * f, 1) + "</text>";
+  });
+  var expPts = [];
+  buckets.forEach(function (b, i) {
+    b = b || {};
+    var count = daNum(b.count) || 0, expected = daNum(b.expected);
+    var x = padL + i * bw, cx = x + bw / 2;
+    svg += '<rect x="' + (x + 3) + '" y="' + yOf(count) + '" width="' + Math.max(2, bw - 6) +
+      '" height="' + Math.max(H - padB - yOf(count), count ? 2 : 0) +
+      '" rx="3" fill="#2ea043"><title>' + esc(b.label || "") + "：实际 " + count +
+      " 人 · 期望 " + (expected == null ? "—" : expected.toFixed(1)) + " 人</title></rect>" +
+      '<text x="' + cx + '" y="' + (yOf(count) - 4) +
+      '" font-size="10" fill="var(--chart-text)" text-anchor="middle">' + count + "</text>" +
+      '<text x="' + cx + '" y="' + (H - 10) +
+      '" font-size="9" fill="var(--chart-dim)" text-anchor="middle">' + esc(b.label || "") + "</text>";
+    if (expected != null) expPts.push(cx.toFixed(1) + "," + yOf(expected).toFixed(1));
+  });
+  if (expPts.length > 1)
+    svg += '<polyline points="' + expPts.join(" ") +
+      '" fill="none" stroke="#d29922" stroke-width="2.5" stroke-linejoin="round"/>';
+  buckets.forEach(function (b, i) {
+    var expected = daNum(b && b.expected);
+    if (expected == null) return;
+    svg += '<circle cx="' + (padL + i * bw + bw / 2) + '" cy="' + yOf(expected) +
+      '" r="3.5" fill="#d29922"><title>' + esc((b && b.label) || "") +
+      " 期望 " + expected.toFixed(1) + " 人</title></circle>";
+  });
+  daSet("daEloFit", stats + svg + "</svg>");
+  daSet("daEloNote",
+    '<span><i class="swatch" style="background:#2ea043"></i>实际人数</span>' +
+    '<span><i class="swatch" style="background:#d29922"></i>正态拟合期望</span>' +
+    (fit.note ? "<span>" + esc(daNoteText(fit.note, "")) + "</span>" : ""));
+}
+
+function renderDaForecast(gf) {
+  if (!gf || typeof gf !== "object") {
+    daSet("daForecast", DA_EMPTY); daSetText("daForecastNote", ""); return;
+  }
+  var slope = daNum(gf.slopePerDay);
+  var slopeText = slope == null ? "—" : (slope > 0 ? "+" : "") + daFmt(slope, 3);
+  var slopeCls = slope == null || slope === 0 ? "" : slope > 0 ? "delta-down" : "delta-up";
+  var forecast = (Array.isArray(gf.forecast) ? gf.forecast : []).filter(function (x) {
+    return x && daNum(x.users) != null;
+  });
+  var stats = '<div class="da-stats">' +
+    '<div><div class="k">近 7 日日均新增</div><div class="v">' + daFmt(gf.dailyAvg7, 2) + "</div></div>" +
+    '<div><div class="k">趋势斜率（人/天）</div><div class="v ' + slopeCls + '">' + slopeText + "</div></div>" +
+    (forecast.length
+      ? '<div><div class="k">' + esc(forecast[forecast.length - 1].date || "") +
+        ' 预测累计</div><div class="v">' + daFmt(forecast[forecast.length - 1].users) + "</div></div>"
+      : "") + "</div>";
+  if (!forecast.length) {
+    daSet("daForecast", stats + '<span class="dim">暂无预测序列</span>');
+    daSetText("daForecastNote", daNoteText(gf.note, ""));
+    return;
+  }
+  var W = 640, H = 190, padL = 42, padB = 28, padT = 16;
+  var lo = Infinity, hi = -Infinity;
+  forecast.forEach(function (x) {
+    lo = Math.min(lo, daNum(x.users)); hi = Math.max(hi, daNum(x.users));
+  });
+  if (hi - lo < 2) { hi += 1; lo = Math.max(0, lo - 1); }
+  var bw = (W - padL - 8) / forecast.length;
+  function yOf(v) { return padT + (H - padT - padB) * (1 - (v - lo) / (hi - lo)); }
+  var svg = '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto" role="img">';
+  [lo, hi].forEach(function (v) {
+    svg += '<line x1="' + padL + '" y1="' + yOf(v) + '" x2="' + (W - 8) + '" y2="' + yOf(v) +
+      '" stroke="var(--chart-grid)" stroke-width="1"/>' +
+      '<text x="' + (padL - 5) + '" y="' + (yOf(v) + 3) +
+      '" font-size="9" fill="var(--chart-dim)" text-anchor="end">' + Math.round(v) + "</text>";
+  });
+  var pts = forecast.map(function (x, i) {
+    return (padL + i * bw + bw / 2).toFixed(1) + "," + yOf(daNum(x.users)).toFixed(1);
+  }).join(" ");
+  svg += '<polyline points="' + pts +
+    '" fill="none" stroke="#8957e5" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="6 4"/>';
+  forecast.forEach(function (x, i) {
+    var cx = padL + i * bw + bw / 2, users = daNum(x.users);
+    svg += '<circle cx="' + cx + '" cy="' + yOf(users) + '" r="3.5" fill="#8957e5"><title>' +
+      esc(x.date || "") + " 预测累计 " + users + " 人" +
+      (daNum(x.newUsers) != null ? "（当日新增约 " + daFmt(x.newUsers, 1) + "）" : "") +
+      "</title></circle>" +
+      '<text x="' + cx + '" y="' + (yOf(users) - 8) +
+      '" font-size="10" font-weight="700" fill="var(--chart-text)" text-anchor="middle">' +
+      users + "</text>" +
+      '<text x="' + cx + '" y="' + (H - 10) +
+      '" font-size="9" fill="var(--chart-dim)" text-anchor="middle">' +
+      esc(String(x.date || "").slice(5)) + "</text>";
+  });
+  svg += "</svg>";
+  daSet("daForecast", stats + svg);
+  daSetText("daForecastNote", daNoteText(gf.note, "虚线为预测值，纵轴为累计用户（非从 0 起）"));
+}
+
+function renderDaSegments(seg) {
+  if (!seg || typeof seg !== "object") {
+    daSet("daSegments", DA_EMPTY); daSetText("daSegmentsNote", ""); return;
+  }
+  var active = daNum(seg.active), dormant = daNum(seg.dormant),
+      churned = daNum(seg.churned), newUsers = daNum(seg.newUsers);
+  var total = daNum(seg.total);
+  if (total == null) total = (active || 0) + (dormant || 0) + (churned || 0);
+  function share(v) { return v == null || !total ? "—" : daPct(v / total * 100); }
+  function segCard(label, v, cls) {
+    return kpi(label, v == null ? "—" : v, "占总用户 " + share(v), cls);
+  }
+  var bar = "";
+  if (total > 0) {
+    bar = '<div class="seg-bar">' +
+      [["活跃", active, "#2ea043"], ["沉睡", dormant, "#d29922"], ["流失", churned, "#f85149"]]
+        .map(function (x) {
+          var w = x[1] == null ? 0 : x[1] / total * 100;
+          return '<i style="width:' + w.toFixed(1) + "%;background:" + x[2] +
+            '" title="' + x[0] + " " + daFmt(x[1]) + " 人（" + share(x[1]) + '）"></i>';
+        }).join("") + "</div>" +
+      '<div class="legend" style="margin-top:2px">' +
+      '<span><i class="swatch" style="background:#2ea043"></i>活跃</span>' +
+      '<span><i class="swatch" style="background:#d29922"></i>沉睡</span>' +
+      '<span><i class="swatch" style="background:#f85149"></i>流失</span>' +
+      "<span>新用户与活跃可重叠，不计入条内</span></div>";
+  }
+  daSet("daSegments",
+    '<div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(104px,1fr))">' +
+    segCard("活跃", active, "good") + segCard("沉睡", dormant, "warn") +
+    segCard("流失", churned, "bad") + segCard("新用户（7 天内）", newUsers, "") +
+    kpi("总用户", total, "非开发者账号") + "</div>" + bar);
+  daSetText("daSegmentsNote", daNoteText(seg.definitions, ""));
+}
+
+function renderDataAnalytics(data) {
+  var blocks = [
+    function () { renderDaFunnel(data && data.funnel); },
+    function () { renderDaRetention(data && data.retentionCurve); },
+    function () { renderDaHeat(data && data.hourHeatmap); },
+    function () { renderDaEloFit(data && data.eloFit); },
+    function () { renderDaForecast(data && data.growthForecast); },
+    function () { renderDaSegments(data && data.userSegments); }
+  ];
+  blocks.forEach(function (fn) { try { fn(); } catch (e) { /* 单区块失败不拖垮整页 */ } });
+}
 function renderAnalytics(data) {
   window._analytics = data && data.ok ? data : null;
   if (!data || !data.ok) {
     $("analyticsNote").textContent = "分析接口加载失败（后端可能未更新）";
+    renderDataAnalytics(null);
     return;
   }
   $("analyticsNote").textContent = "近 " + data.rangeDays + " 天 · 北京时间";
+  renderDataAnalytics(data);
   var days = data.daily || [];
   $("growthChart").innerHTML = svgLine(days, "cumulativeUsers", "#388bfd", "累计用户",
     "registrations", "#3fb950", "新注册");
@@ -1423,6 +2157,31 @@ function riskClass(level) {
 function riskColor(level) {
   return level === "high" ? "#f85149" : level === "medium" ? "#d29922" : "#8b949e";
 }
+
+/* 风险加分原因：新格式 [{label,points}]，兼容旧字符串数组 */
+function reasonList(reasons) {
+  return (reasons || []).map(function (r) {
+    if (typeof r === "string") return { label: r, points: null };
+    return {
+      label: pick(r, "label", "text", "reason", "name") || "",
+      points: pick(r, "points", "score", "value")
+    };
+  }).filter(function (r) { return r.label; })
+    .sort(function (a, b) { return (b.points || 0) - (a.points || 0); });
+}
+function reasonsHtml(reasons) {
+  var list = reasonList(reasons);
+  if (!list.length) return '<span class="dim">—</span>';
+  return list.map(function (r) {
+    return '<span class="reason-chip">' + esc(r.label) +
+      (r.points != null ? " <b>+" + r.points + "</b>" : "") + "</span>";
+  }).join("");
+}
+function reasonsText(reasons) {
+  return reasonList(reasons).map(function (r) {
+    return r.label + (r.points != null ? "(+" + r.points + ")" : "");
+  }).join("；");
+}
 function renderRisk(data) {
   window._risk = data && data.ok ? data : null;
   var body = $("riskBody");
@@ -1441,13 +2200,17 @@ function renderRisk(data) {
       "<td>" + esc(r.nickname) + " @" + esc(r.username) + " #" + r.id +
       (r.banned ? ' <span class="badge banned">已封禁</span>' : "") +
       '<div class="dim">ELO ' + r.elo + " · 联机 " + r.onlineGames + " 局</div></td>" +
-      "<td>" + r.credit + "</td><td>" + esc((r.reasons || []).join("；")) + "</td>" +
+      "<td>" + r.credit + "</td><td>" + reasonsHtml(r.reasons) + "</td>" +
       '<td><button data-detail="' + r.id + '" data-name="' + esc(r.username) +
       '">详情</button></td></tr>';
   }).join("") || '<tr><td colspan="5" class="dim">暂无风险信号</td></tr>';
   $("riskTopBox").innerHTML = list.slice(0, 5).map(function (r) {
     return '<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)">' +
-      "<span>" + esc(r.nickname) + ' <span class="dim">@' + esc(r.username) + "</span></span>" +
+      "<span>" + esc(r.nickname) + ' <span class="dim">@' + esc(r.username) + "</span>" +
+      (reasonList(r.reasons).length
+        ? '<div class="dim">' + esc(reasonList(r.reasons)[0].label) +
+          (reasonList(r.reasons)[0].points != null ? " +" + reasonList(r.reasons)[0].points : "") + "</div>"
+        : "") + "</span>" +
       '<span class="' + riskClass(r.level) + '">' + r.score + "</span></div>";
   }).join("") || '<span class="dim">暂无风险信号</span>';
   var fb = data.aiFeedback;
@@ -1570,12 +2333,114 @@ $("aiGlobalBtn").addEventListener("click", function () {
 
 /* ---- 算法分析 ---- */
 function pctText(v) { return v == null ? "—" : v + "%"; }
+
+/* ---- 算法：误报案例 + 阈值模拟 ---- */
+var simDirty = false;
+["simShortGamePlies", "simSameOpponentGames", "simBulkRegisterCount",
+ "simBulkRegisterWindowMin", "simDmPerHour"].forEach(function (id) {
+  $(id).addEventListener("input", function () { simDirty = true; });
+});
+function fillSimParams(params) {
+  if (!params || simDirty) return;
+  var map = {
+    simShortGamePlies: "shortGamePlies", simSameOpponentGames: "sameOpponentGames",
+    simBulkRegisterCount: "bulkRegisterCount",
+    simBulkRegisterWindowMin: "bulkRegisterWindowMin", simDmPerHour: "dmPerHour"
+  };
+  Object.keys(map).forEach(function (id) {
+    if (params[map[id]] != null) $(id).value = params[map[id]];
+  });
+}
+function falsePositivesHtml(list) {
+  if (!list || !list.length)
+    return '<div class="dim">暂无误报案例（还没有被忽略的标记，或后端未返回 falsePositives）。</div>';
+  return '<div class="scroll"><table><thead><tr><th>时间</th><th>用户</th><th>规则</th>' +
+    "<th>详情</th><th>拟扣分</th><th>操作</th></tr></thead><tbody>" +
+    list.map(function (f) {
+      var uid = pick(f, "user_id", "userId", "id");
+      var uname = pick(f, "username", "nickname") || (uid != null ? "#" + uid : "—");
+      var at = pick(f, "created_at", "createdAt", "at", "ignored_at", "resolved_at");
+      return "<tr><td>" + fmtTime(typeof at === "number" ? at : Date.parse(at)) + "</td>" +
+        "<td>" + esc(uname) + (f.nickname && f.username ? ' <span class="dim">@' + esc(f.username) + "</span>" : "") + "</td>" +
+        "<td>" + esc(pick(f, "label", "kind", "rule", "type") || "—") + "</td>" +
+        "<td>" + esc(pick(f, "detail", "reason", "text") || "") +
+        (f.ai_review && f.ai_review.reason
+          ? '<div class="dim">AI：' + esc(f.ai_review.reason) + "</div>" : "") + "</td>" +
+        "<td>" + numOr(pick(f, "deduct", "suggestedDeduct")) + "</td>" +
+        "<td>" + (uid != null
+          ? '<button data-detail="' + uid + '" data-name="' + esc(f.username || uname) + '">详情</button>'
+          : "") + "</td></tr>";
+    }).join("") + "</tbody></table></div>";
+}
+var SIM_LABELS = {
+  total: "命中总数", hits: "命中", flagged: "标记数", flags: "标记数",
+  pending: "待审", confirmed: "已确认", ignored: "已忽略",
+  falsePositives: "误报", falsePositiveRate: "误报率", confirmRate: "确认率",
+  users: "涉及用户", affectedUsers: "涉及用户", flaggedUsers: "被标记用户",
+  shortGames: "短局命中", sameOpponent: "同对手命中",
+  bulkRegister: "批量注册命中", dmSpam: "私信刷屏命中", rooms: "涉及对局"
+};
+function simMetricRows(cur, sim) {
+  var keys = [];
+  [cur || {}, sim || {}].forEach(function (o) {
+    Object.keys(o).forEach(function (k) {
+      if (k !== "params" && keys.indexOf(k) < 0 &&
+          (o[k] == null || typeof o[k] !== "object")) keys.push(k);
+    });
+  });
+  return keys.map(function (k) {
+    var a = cur ? cur[k] : null, b = sim ? sim[k] : null;
+    var delta = "";
+    if (typeof a === "number" && typeof b === "number" && a !== b) {
+      var diff = Math.round((b - a) * 100) / 100;
+      delta = '<span class="' + (diff > 0 ? "delta-up" : "delta-down") + '">' +
+        (diff > 0 ? "▲ +" : "▼ ") + diff + "</span>";
+    } else if (a != null && b != null) {
+      delta = '<span class="dim">不变</span>';
+    }
+    return "<tr><td>" + esc(SIM_LABELS[k] || k) + "</td><td>" + numOr(a) +
+      "</td><td><strong>" + numOr(b) + "</strong></td><td>" + delta + "</td></tr>";
+  }).join("");
+}
+$("simRun").addEventListener("click", function () {
+  var params = {
+    shortGamePlies: Number($("simShortGamePlies").value) || 0,
+    sameOpponentGames: Number($("simSameOpponentGames").value) || 0,
+    bulkRegisterCount: Number($("simBulkRegisterCount").value) || 0,
+    bulkRegisterWindowMin: Number($("simBulkRegisterWindowMin").value) || 0,
+    dmPerHour: Number($("simDmPerHour").value) || 0
+  };
+  $("simRun").disabled = true;
+  $("simState").textContent = "模拟中…";
+  api("/api/admin/algorithm/simulate", "POST", { params: params }).then(function (d) {
+    $("simRun").disabled = false;
+    if (!d || d.ok === false) {
+      $("simState").textContent = "模拟失败：" + ((d && d.error) || "后端可能未更新");
+      return;
+    }
+    $("simState").textContent = "模拟完成 · " + fmtTimeSec(Date.now()) + "（未改线上规则）";
+    var rows = simMetricRows(d.current, d.simulated);
+    $("simResult").innerHTML = rows
+      ? '<div class="scroll"><table><thead><tr><th>指标</th><th>当前规则</th>' +
+        "<th>模拟规则</th><th>变化</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
+        '<div class="dim" style="margin-top:6px">模拟阈值：短局 ≤' + params.shortGamePlies +
+        " 步 · 同对手 ≥" + params.sameOpponentGames + " 局 · " + params.bulkRegisterWindowMin +
+        " 分钟内注册 ≥" + params.bulkRegisterCount + " 个 · 私信 >" + params.dmPerHour + " 条/小时</div>"
+      : '<div class="dim">后端已响应，但 current/simulated 里没有可对比的数值字段。</div>';
+  }).catch(function () {
+    $("simRun").disabled = false;
+    $("simState").textContent = "模拟失败：连不上服务器";
+  });
+});
 function renderAlgorithm(data) {
   if (!data || !data.ok) {
     $("algoRulesBody").innerHTML =
       '<tr><td colspan="10" class="dim">算法接口加载失败（后端可能未更新）</td></tr>';
+    $("falsePosBox").innerHTML = '<span class="dim">加载失败</span>';
     return;
   }
+  fillSimParams(data.params || data.thresholds || data.currentParams || data.simulateParams);
+  $("falsePosBox").innerHTML = falsePositivesHtml(data.falsePositives);
   var t = data.totals;
   $("algoCards").innerHTML =
     kpi("标记总数", t.total, "待审 " + t.pending) +
@@ -1627,7 +2492,7 @@ function exportRiskCsv() {
      "pending_flags", "open_reports", "reasons"],
     function (r) {
       return [r.score, r.level, r.id, r.uid, r.username, r.nickname, r.credit,
-        r.elo, r.pendingFlags, r.openReports, r.reasons];
+        r.elo, r.pendingFlags, r.openReports, reasonsText(r.reasons)];
     });
 }
 $("exportAnalytics").addEventListener("click", exportAnalyticsCsv);
@@ -1851,6 +2716,121 @@ function renderLogs(data) {
       esc(l.action) + "</td><td>" + esc(l.target) + '</td><td class="dim">' + esc(l.detail) + "</td></tr>";
   }).join("") || '<tr><td colspan="5" class="dim">暂无日志</td></tr>';
 }
+
+/* ---- 用户详情增强（timeline/sessions/ipHashes/stats，字段容错） ---- */
+var STAT_LABELS = {
+  games: "联机对局", onlineGames: "联机对局", online_games: "联机对局",
+  wins: "胜", losses: "负", draws: "和", winRate: "胜率", win_rate: "胜率",
+  elo: "ELO", credit: "信誉分", puzzles: "谜题完成", puzzlesDone: "谜题完成",
+  messages: "聊天消息", dms: "私信", friends: "好友", roomsCreated: "创建房间",
+  rooms: "参与房间", checkins: "打卡天数", checkinStreak: "连签",
+  aiGames: "AI 对局", reports: "被举报", reportsMade: "举报他人",
+  flags: "异常标记", notifications: "通知", sessions: "会话数",
+  memberDays: "会员剩余天数", ageDays: "注册天数", daysSinceRegister: "注册天数",
+  lastActiveAt: "最近活跃", last_seen_at: "最近活跃"
+};
+function statValue(key, v) {
+  if (v == null) return "—";
+  if (/At$|_at$/.test(key) && typeof v === "number" && v > 1e11) return fmtTime(v);
+  if (/rate/i.test(key) && typeof v === "number" && v <= 1) return Math.round(v * 100) + "%";
+  if (typeof v === "boolean") return v ? "是" : "否";
+  return esc(v);
+}
+function statsHtml(stats) {
+  if (!stats || typeof stats !== "object") return "";
+  var cells = [];
+  Object.keys(stats).forEach(function (k) {
+    var v = stats[k];
+    if (v != null && typeof v === "object" && !Array.isArray(v)) {
+      Object.keys(v).forEach(function (k2) {
+        if (v[k2] == null || typeof v[k2] !== "object")
+          cells.push([STAT_LABELS[k2] || (k + "." + k2), statValue(k2, v[k2])]);
+      });
+    } else if (!Array.isArray(v)) {
+      cells.push([STAT_LABELS[k] || k, statValue(k, v)]);
+    }
+  });
+  if (!cells.length) return "";
+  return '<h4 class="detail-h">统计</h4><div class="stat-grid">' + cells.map(function (c) {
+    return '<div class="card"><div class="k">' + esc(c[0]) + '</div><div class="v">' + c[1] + "</div></div>";
+  }).join("") + "</div>";
+}
+var TL_KINDS = {
+  register: ["注册", ""], login: ["登录", ""], logout: ["下线", ""],
+  game: ["对局", ""], room: ["房间", ""], puzzle: ["谜题", ""],
+  credit: ["信誉", "warn"], flag: ["异常标记", "warn"], report: ["举报", "warn"],
+  warn: ["警告", "warn"], mute: ["禁言", "bad"], ban: ["封禁", "bad"],
+  unban: ["解封", ""], member: ["会员", ""], notify: ["通知", ""],
+  message: ["聊天", ""], dm: ["私信", ""], checkin: ["打卡", ""],
+  suggestion: ["建议", ""], admin: ["管理操作", "warn"]
+};
+function timelineHtml(timeline) {
+  var list = (timeline || []).slice().sort(function (a, b) {
+    return (pick(b, "at", "created_at", "createdAt", "time") || 0) -
+           (pick(a, "at", "created_at", "createdAt", "time") || 0);
+  });
+  if (!list.length) return '<div class="dim">无</div>';
+  return '<div class="timeline">' + list.map(function (t) {
+    if (typeof t === "string") return '<div class="tl-item">' + esc(t) + "</div>";
+    var kind = pick(t, "kind", "type", "event") || "";
+    var meta = TL_KINDS[kind] || [kind || "事件", ""];
+    var text = pick(t, "text", "title", "detail", "description", "label") || "";
+    var at = pick(t, "at", "created_at", "createdAt", "time");
+    var code = pick(t, "roomCode", "room_code", "code");
+    return '<div class="tl-item ' + meta[1] + '"><span class="badge">' + esc(meta[0]) + "</span> " +
+      esc(text) + ' <span class="dim">' + fmtTime(typeof at === "number" ? at : Date.parse(at)) + "</span>" +
+      (code ? ' <button data-view-game="' + esc(code) + '">查看对局</button>' : "") + "</div>";
+  }).join("") + "</div>";
+}
+function sessionsHtml(sessions) {
+  if (!sessions || !sessions.length) return '<div class="dim">无活跃会话记录</div>';
+  return sessions.map(function (x) {
+    if (typeof x === "string") return '<div class="kv-row"><span class="mono grow">' + esc(x) + "</span></div>";
+    var ua = pick(x, "userAgent", "user_agent", "device", "ua");
+    var ip = pick(x, "ipHash", "ip_hash", "ip");
+    var created = pick(x, "created_at", "createdAt", "loginAt", "login_at");
+    var seen = pick(x, "last_seen_at", "lastSeenAt", "lastActiveAt", "updated_at");
+    var expires = pick(x, "expires_at", "expiresAt");
+    var current = pick(x, "current", "isCurrent");
+    return '<div class="kv-row"><span class="grow">' +
+      (current ? '<span class="badge live">当前会话</span> ' : "") +
+      esc(ua || "未知设备") +
+      (ip ? '<div class="mono dim">IP哈希 ' + esc(ip) + "</div>" : "") + "</span>" +
+      '<span class="dim">' +
+      (created ? "登录 " + fmtTime(created) + "<br>" : "") +
+      (seen ? "最近活跃 " + fmtTime(seen) + "<br>" : "") +
+      (expires ? "过期 " + fmtTime(expires) : "") + "</span></div>";
+  }).join("");
+}
+function ipHashesHtml(list) {
+  if (!list || !list.length) return '<div class="dim">无 IP 哈希记录</div>';
+  return '<div class="dim" style="margin-bottom:4px">哈希不可逆推原 IP，只用来关联疑似同源账号。</div>' +
+    list.map(function (x) {
+      if (typeof x === "string")
+        return '<div class="kv-row"><span class="mono grow">' + esc(x) + "</span></div>";
+      var hash = pick(x, "hash", "ipHash", "ip_hash", "value") || "";
+      var count = pick(x, "count", "seen", "times");
+      var first = pick(x, "firstSeen", "first_seen", "firstAt", "created_at");
+      var last = pick(x, "lastSeen", "last_seen", "lastAt", "updated_at");
+      var shared = pick(x, "sharedWith", "shared_with", "otherUsers", "users");
+      var sharedText = "";
+      if (Array.isArray(shared) && shared.length) {
+        sharedText = '<div class="dim">同源账号：' + shared.map(function (u) {
+          return typeof u === "object"
+            ? esc(u.nickname || u.username || ("#" + (u.id || "?"))) +
+              (u.username ? " @" + esc(u.username) : "")
+            : esc(u);
+        }).join("、") + "</div>";
+      } else if (typeof shared === "number" && shared > 0) {
+        sharedText = '<div class="dim">另有 ' + shared + " 个账号用过同一 IP 哈希</div>";
+      }
+      return '<div class="kv-row"><span class="grow"><span class="mono">' + esc(hash) + "</span>" +
+        sharedText + '</span><span class="dim">' +
+        (count != null ? "出现 " + count + " 次<br>" : "") +
+        (first ? "首次 " + fmtTime(first) + "<br>" : "") +
+        (last ? "最近 " + fmtTime(last) : "") + "</span></div>";
+    }).join("");
+}
 $("detailClose").addEventListener("click", function () { $("detailModal").hidden = true; });
 document.addEventListener("click", function (e) {
   var btn = e.target.closest ? e.target.closest("[data-detail]") : null;
@@ -1860,32 +2840,41 @@ document.addEventListener("click", function (e) {
   $("detailModal").hidden = false;
   api("/api/admin/users/" + btn.getAttribute("data-detail") + "/detail").then(function (d) {
     if (!d.ok) { $("detailBody").textContent = d.error || "加载失败"; return; }
-    var html = "<h4>全景时间线</h4>" + ((d.timeline || []).length ? d.timeline.map(function (t) {
-      return "<div><span class=\"badge\">" + esc(t.kind) + "</span> " + esc(t.text) +
-        ' <span class="dim">' + fmtTime(t.at) + "</span>" +
-        (t.roomCode ? ' <button data-view-game="' + esc(t.roomCode) + '">查看对局</button>' : "") + "</div>";
-    }).join("") : '<div class="dim">无</div>');
-    html += "<h4>信誉分：" + (d.credit == null ? "—" : d.credit) + " / 100</h4>" +
+    var html = "";
+    if (d.user && typeof d.user === "object") {
+      var bu = d.user;
+      html += '<div class="dim">' + esc(bu.nickname || "") + " @" + esc(bu.username || "") +
+        " · #" + (bu.id == null ? "" : bu.id) +
+        (bu.uid ? " · UID " + esc(bu.uid) : "") +
+        (bu.created_at ? " · 注册于 " + fmtTime(bu.created_at) : "") +
+        (bu.last_seen_at ? " · 最近活跃 " + fmtTime(bu.last_seen_at) : "") + "</div>";
+    }
+    html += statsHtml(d.stats);
+    html += '<h4 class="detail-h">全景时间线</h4>' + timelineHtml(d.timeline);
+    html += '<h4 class="detail-h">会话（' + (d.sessions || []).length + "）</h4>" + sessionsHtml(d.sessions);
+    html += '<h4 class="detail-h">IP 哈希（' + (d.ipHashes || d.ip_hashes || []).length + "）</h4>" +
+      ipHashesHtml(d.ipHashes || d.ip_hashes);
+    html += '<h4 class="detail-h">信誉分：' + (d.credit == null ? "—" : d.credit) + " / 100</h4>" +
       ((d.creditLog || []).length ? d.creditLog.map(function (l) {
         return "<div>" + (l.delta > 0 ? "+" : "") + l.delta + " · " + esc(l.reason) +
           ' <span class="dim">' + fmtTime(l.created_at) + "</span></div>";
       }).join("") : '<div class="dim">无信誉记录</div>');
-    html += "<h4>异常标记</h4>" + ((d.flags || []).length ? d.flags.map(function (f) {
+    html += '<h4 class="detail-h">异常标记</h4>' + ((d.flags || []).length ? d.flags.map(function (f) {
       var code = f.room_code || ((String(f.detail || "").match(/房间\s*([A-Z0-9]{6})/) || [])[1] || "");
       return "<div>[" + esc(f.status) + "] " + esc(f.detail) + "（拟扣 " + f.deduct + "）" +
         ' <span class="dim">' + fmtTime(f.created_at) + "</span>" +
         (code ? ' <button data-view-game="' + esc(code) + '">查看对局</button>' : "") + "</div>";
     }).join("") : '<div class="dim">无</div>');
-    html += "<h4>最近对局</h4>" + (d.rooms.length ? d.rooms.map(function (r) {
+    html += '<h4 class="detail-h">最近对局</h4>' + ((d.rooms || []).length ? d.rooms.map(function (r) {
       return "<div>" + esc(r.code) + " · " + esc(r.white_name || "?") + " vs " + esc(r.black_name || "?") +
         " · " + esc(r.status) + (r.result ? " " + esc(r.result) + " " + esc(r.reason || "") : "") +
         ' <span class="dim">' + fmtTime(r.created_at) + '</span> <button data-view-game="' + esc(r.code) + '">查看对局</button></div>';
     }).join("") : '<div class="dim">无</div>');
-    html += "<h4>最近聊天</h4>" + (d.messages.length ? d.messages.map(function (m) {
+    html += '<h4 class="detail-h">最近聊天</h4>' + ((d.messages || []).length ? d.messages.map(function (m) {
       return "<div>[" + esc(m.room_code) + "] " + (m.deleted ? "[已删除] " : "") + esc(m.text) +
         ' <span class="dim">' + fmtTime(m.created_at) + "</span></div>";
     }).join("") : '<div class="dim">无</div>');
-    html += "<h4>最近通知</h4>" + (d.notifications.length ? d.notifications.map(function (n) {
+    html += '<h4 class="detail-h">最近通知</h4>' + ((d.notifications || []).length ? d.notifications.map(function (n) {
       return "<div>" + esc(n.title) + (n.body ? "：" + esc(n.body) : "") +
         ' <span class="dim">' + fmtTime(n.created_at) + (n.is_read ? " · 已读" : " · 未读") + "</span></div>";
     }).join("") : '<div class="dim">无</div>');
